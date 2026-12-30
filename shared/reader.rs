@@ -55,6 +55,67 @@ fn links(d: &Document, selector: &str) -> Result<Vec<Chapter>> {
         })
         .collect())
 }
+// La fiche inclut déjà la première page. Le site indique explicitement la suite,
+// même quand certains chapitres sous licence n'ont aucun lien de lecture.
+fn next_page(doc: &Document) -> Option<u32> {
+    doc.select_first("[data-ch-next]")?
+        .attr("data-ch-next")?
+        .parse()
+        .ok()
+}
+
+fn kawaii_chapters(d: &Document, series: &str) -> Result<Vec<Chapter>> {
+    const SELECTOR: &str = ".ch-row a.ch-num";
+    let mut rows = links(d, SELECTOR)?;
+    let endpoint = d
+        .select_first("#chapitres[data-url]")
+        .and_then(|e| e.attr("abs:data-url"))
+        .filter(|url| url.starts_with(&format!("{SITE}/")))
+        .unwrap_or_else(|| format!("{}/chapitres", series.trim_end_matches('/')));
+    let mut next = if rows.is_empty() && d.select_first("[data-ch-list]").is_none() {
+        Some(1)
+    } else {
+        next_page(d)
+    };
+    let mut previous = 0;
+    while let Some(page) = next.filter(|p| *p > previous && *p <= 100) {
+        let request = Request::get(format!("{endpoint}?page={page}&ch=&order=desc"))?
+            .header("Referer", series)
+            .header("X-Requested-With", "fetch")
+            .header("Accept-Language", "fr-FR");
+        let result = (|| -> Result<Document> {
+            let response = request.send()?;
+            if response.status_code() != 200 {
+                return Err(AidokuError::Message(format!(
+                    "Mangakawaii — chapitres indisponibles (HTTP {})",
+                    response.status_code()
+                )));
+            }
+            Ok(response.get_html()?)
+        })();
+        // Une page inaccessible ne doit pas faire disparaître les précédentes.
+        let more = match result {
+            Ok(doc) => doc,
+            Err(_) if !rows.is_empty() => break,
+            Err(e) => return Err(e),
+        };
+        let batch = links(&more, SELECTOR)?;
+        for entry in batch {
+            if !rows.iter().any(|r| r.key == entry.key) {
+                rows.push(entry);
+            }
+        }
+        previous = page;
+        next = next_page(&more);
+    }
+    rows.sort_by(|a, b| {
+        b.chapter_number
+            .partial_cmp(&a.chapter_number)
+            .unwrap_or(core::cmp::Ordering::Equal)
+    });
+    Ok(rows)
+}
+
 // Next.js embeds JSON arrays in escaped script strings. Only read data, never evaluate scripts.
 fn arrays(s: &str, field: &str) -> Vec<Vec<Value>> {
     let s = s.replace(r#"\""#, "\"").replace(r#"\/"#, "/");
@@ -169,14 +230,38 @@ impl Source for Reader {
                 "nav[aria-label=Pagination] a[rel=next]",
             ),
             "crunchyscan" => (
-                format!("/catalogue?q={enc}&page={page}"),
+                {
+                    let mut url = if enc.is_empty() {
+                        String::from("/catalogue?sort=populaire")
+                    } else {
+                        format!("/catalogue?q={enc}")
+                    };
+                    if page > 1 {
+                        url.push_str(&format!("&page={page}"));
+                    }
+                    url
+                },
                 "a[data-card-slug]",
                 "h3",
                 "a[rel=next]",
             ),
             _ => return Err(missing()),
         };
-        let d = html(&format!("{SITE}{path}"))?;
+        let url = format!("{SITE}{path}");
+        let d = if KIND == "crunchyscan" {
+            let response = fetch(&url)?
+                .send()
+                .map_err(|_| AidokuError::Message("Connexion à CrunchyScan impossible".into()))?;
+            let status = response.status_code();
+            if status != 200 {
+                return Err(AidokuError::Message(format!(
+                    "CrunchyScan — catalogue indisponible (HTTP {status})"
+                )));
+            }
+            response.get_html()?
+        } else {
+            html(&url)?
+        };
         let entries: Vec<_> = d
             .select(selector)
             .ok_or_else(missing)?
@@ -257,28 +342,7 @@ impl Source for Reader {
                         })
                         .collect()
                 }
-                "mangakawaii" => {
-                    let mut rows = links(&d, ".ch-row a.ch-num")?;
-                    let endpoint = d
-                        .select_first("[data-url*=chapitres]")
-                        .and_then(|e| e.attr("abs:data-url"))
-                        .unwrap_or_else(|| format!("{}/chapitres", manga.key));
-                    for p in (if rows.is_empty() { 1 } else { 2 })..=100 {
-                        let more = html(&format!("{endpoint}?page={p}"))?;
-                        let batch = links(&more, ".ch-row a.ch-num")?;
-                        if batch.is_empty()
-                            || rows.last().map(|c| &c.key) == batch.last().map(|c| &c.key)
-                        {
-                            break;
-                        }
-                        let last = batch.len() < 50;
-                        rows.extend(batch);
-                        if last {
-                            break;
-                        }
-                    }
-                    rows
-                }
+                "mangakawaii" => kawaii_chapters(&d, &manga.key)?,
                 _ => return Err(missing()),
             };
             if list.is_empty() {
