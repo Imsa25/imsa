@@ -12,9 +12,9 @@ https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 
 ## Sources disponibles
 
-Les 17 sources suivantes ont été validées sur iPhone.
+Les 18 sources suivantes ont été validées sur iPhone.
 
-AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Poseidon Scans, Scan VF, Yurei Scan.
+AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Pantheon Scan, Poseidon Scans, Scan VF, Yurei Scan.
 
 MangaNova affiche les chapitres liés depuis la fiche publique. AnimeSama peut omettre des éditions alternatives. AstralManga nécessite les cookies du site pour charger les images.
 
@@ -22,10 +22,9 @@ Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est in
 
 ## Liste de test facultative
 
-Six sources restent à tester.
+Cinq sources restent à tester.
 
 - Black Army v2 utilise l’adresse finale du chapitre et précise les erreurs du lecteur. Certains chargements restent à vérifier.
-- Pantheon Scan attend une confirmation sur iPhone.
 - Noble Scans, Ortega Scans, Toon FR et Toonkr sont classés « Principalement du contenu restreint ». Leur visibilité dépend du filtre « Classification du contenu » dans Aidoku.
 
 ```text
