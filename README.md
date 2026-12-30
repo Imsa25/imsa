@@ -10,7 +10,7 @@ Dans les réglages d’Aidoku, ouvrir les listes de sources, toucher **+** et co
 https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 ```
 
-La liste démarre vide. Les prochaines sources seront disponibles à la même adresse.
+La liste contient [Mangas Kaï](sources/fr.imsa.mangaskai) en français. Les prochaines sources seront disponibles à la même adresse.
 
 ## Maintenir la liste
 
