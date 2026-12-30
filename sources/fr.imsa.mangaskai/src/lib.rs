@@ -59,57 +59,10 @@ impl Source for Kai {
         &self,
         query: Option<String>,
         page: i32,
-        _: Vec<FilterValue>,
+        filters: Vec<FilterValue>,
     ) -> Result<MangaPageResult> {
         let data = fetch("oeuvres", "https://mangaskai.com/catalogue")?;
-        let types = array(&data["types"])?;
-        let base = data["base"]
-            .as_str()
-            .unwrap_or("https://mangaskai.com/i/w/");
-        let query = normalize(query.as_deref().unwrap_or(""));
-        // The catalogue is a positional array. Filter before sorting by update time.
-        let mut rows: Vec<_> = array(&data["s"])?
-            .iter()
-            .filter(|r| {
-                let kind = r[5]
-                    .as_u64()
-                    .and_then(|i| types.get(i as usize))
-                    .and_then(Value::as_str);
-                if !matches!(kind, Some("manga" | "manhwa" | "manhua")) {
-                    return false;
-                }
-                if query.is_empty() {
-                    return true;
-                }
-                let key = normalize(&format!(
-                    "{} {}",
-                    r[1].as_str().unwrap_or(""),
-                    r[13].as_str().unwrap_or("")
-                ));
-                query.split_whitespace().all(|word| key.contains(word))
-            })
-            .collect();
-        rows.sort_by_key(|r| core::cmp::Reverse(r[12].as_i64()));
-        let start = ((page.max(1) - 1) as usize).saturating_mul(36);
-        let entries = rows
-            .iter()
-            .skip(start)
-            .take(36)
-            .filter_map(|r| {
-                let key = r[2].as_str()?;
-                Some(Manga {
-                    key: key.into(),
-                    title: r[1].as_str()?.into(),
-                    cover: image(&r[3], base),
-                    url: Some(format!("{SITE}/manga/{key}/")),
-                    ..Default::default()
-                })
-            })
-            .collect();
-        Ok(MangaPageResult {
-            entries,
-            has_next_page: rows.len() > start.saturating_add(36),
-        })
+        catalogue(&data, query, page, &filters)
     }
 
     fn get_manga_update(&self, mut manga: Manga, details: bool, chapters: bool) -> Result<Manga> {
@@ -205,4 +158,232 @@ impl ImageRequestProvider for Kai {
     }
 }
 
-register_source!(Kai, ImageRequestProvider);
+use aidoku::{
+    DynamicFilters, Filter, Home, HomeComponent, HomeComponentValue, HomeLayout, Listing,
+    ListingProvider, MultiSelectFilter, SelectFilter, alloc::vec,
+};
+const NEW: &str = "Dernières sorties";
+const POP: &str = "Populaires cette semaine";
+const BEST: &str = "Les mieux notés";
+fn catalogue(
+    data: &Value,
+    query: Option<String>,
+    page: i32,
+    filters: &[FilterValue],
+) -> Result<MangaPageResult> {
+    let types = array(&data["types"])?;
+    let base = data["base"]
+        .as_str()
+        .unwrap_or("https://mangaskai.com/i/w/");
+    let query = normalize(query.as_deref().unwrap_or(""));
+    let select = |name: &str| {
+        filters
+            .iter()
+            .find_map(|f| match f {
+                FilterValue::Select { id, value } if id == name => Some(value.as_str()),
+                _ => None,
+            })
+            .unwrap_or("")
+    };
+    let genres = array(&data["genres"])?;
+    let mut required = Vec::new();
+    let mut forbidden = Vec::new();
+    for f in filters {
+        if let FilterValue::MultiSelect {
+            id,
+            included,
+            excluded,
+        } = f
+        {
+            if id != "genres" {
+                continue;
+            }
+            for (i, g) in genres.iter().enumerate() {
+                let Some(name) = g[0].as_str() else { continue };
+                if included.iter().any(|v| v == name) {
+                    required.push(i as u64);
+                }
+                if excluded.iter().any(|v| v == name) {
+                    forbidden.push(i as u64);
+                }
+            }
+        }
+    }
+    let format = select("type").to_lowercase();
+    let rating = select("rating").parse::<f64>().unwrap_or(0.0);
+    let count = select("count").parse::<u64>().unwrap_or(0);
+    // The catalogue is a positional array. Filter before sorting by update time.
+    let mut rows: Vec<_> = array(&data["s"])?
+        .iter()
+        .filter(|r| {
+            let kind = r[5]
+                .as_u64()
+                .and_then(|i| types.get(i as usize))
+                .and_then(Value::as_str);
+            if !matches!(kind, Some("manga" | "manhwa" | "manhua")) {
+                return false;
+            }
+            if !format.is_empty() && format != "tous" && kind != Some(format.as_str()) {
+                return false;
+            }
+            if r[9].as_f64().unwrap_or_default() < rating
+                || r[11].as_u64().unwrap_or_default() < count
+            {
+                return false;
+            }
+            match select("status") {
+                "Terminés" if r[10].as_i64() != Some(1) => return false,
+                "En cours" if r[10].as_i64() != Some(0) => return false,
+                _ => {}
+            }
+            let has = |id: &u64| {
+                r[6].as_array()
+                    .is_some_and(|ids| ids.iter().any(|v| v.as_u64() == Some(*id)))
+            };
+            if !required.iter().all(has) || forbidden.iter().any(has) {
+                return false;
+            }
+            if query.is_empty() {
+                return true;
+            }
+            let key = normalize(&format!(
+                "{} {}",
+                r[1].as_str().unwrap_or(""),
+                r[13].as_str().unwrap_or("")
+            ));
+            query.split_whitespace().all(|word| key.contains(word))
+        })
+        .collect();
+    use core::cmp::Reverse;
+    match select("sort") {
+        POP => rows.sort_by_key(|r| Reverse((r[7].as_u64(), r[8].as_u64()))),
+        BEST => rows.sort_by(|a, b| {
+            b[9].as_f64()
+                .partial_cmp(&a[9].as_f64())
+                .unwrap_or(core::cmp::Ordering::Equal)
+                .then_with(|| b[8].as_u64().cmp(&a[8].as_u64()))
+        }),
+        "A à Z" => rows.sort_by_cached_key(|r| normalize(r[1].as_str().unwrap_or(""))),
+        _ => rows.sort_by_key(|r| Reverse(r[12].as_i64())),
+    }
+    let start = ((page.max(1) - 1) as usize).saturating_mul(36);
+    let entries = rows
+        .iter()
+        .skip(start)
+        .take(36)
+        .filter_map(|r| {
+            let key = r[2].as_str()?;
+            Some(Manga {
+                key: key.into(),
+                title: r[1].as_str()?.into(),
+                cover: image(&r[3], base),
+                url: Some(format!("{SITE}/manga/{key}/")),
+                ..Default::default()
+            })
+        })
+        .collect();
+    Ok(MangaPageResult {
+        entries,
+        has_next_page: rows.len() > start.saturating_add(36),
+    })
+}
+
+fn sort(value: &str) -> FilterValue {
+    FilterValue::Select {
+        id: "sort".into(),
+        value: value.into(),
+    }
+}
+impl ListingProvider for Kai {
+    fn get_manga_list(&self, listing: Listing, page: i32) -> Result<MangaPageResult> {
+        self.get_search_manga_list(None, page, vec![sort(&listing.id)])
+    }
+}
+impl Home for Kai {
+    fn get_home(&self) -> Result<HomeLayout> {
+        // Share one catalogue response across all three shelves.
+        let data = fetch("oeuvres", "https://mangaskai.com/catalogue")?;
+        let mut components = Vec::new();
+        for name in [NEW, POP, BEST] {
+            let listing = Some(Listing {
+                id: name.into(),
+                name: name.into(),
+                ..Default::default()
+            });
+            let entries = catalogue(&data, None, 1, &[sort(name)])?
+                .entries
+                .into_iter()
+                .take(12)
+                .map(Into::into)
+                .collect();
+            let value = if name == POP {
+                HomeComponentValue::MangaList {
+                    ranking: true,
+                    page_size: Some(3),
+                    entries,
+                    listing,
+                }
+            } else {
+                HomeComponentValue::Scroller { entries, listing }
+            };
+            components.push(HomeComponent {
+                title: Some(name.into()),
+                subtitle: None,
+                value,
+            });
+        }
+        Ok(HomeLayout { components })
+    }
+}
+impl DynamicFilters for Kai {
+    fn get_dynamic_filters(&self) -> Result<Vec<Filter>> {
+        let data = fetch("oeuvres", "https://mangaskai.com/catalogue")?;
+        let mut names: Vec<_> = array(&data["genres"])?
+            .iter()
+            .filter_map(|g| g[0].as_str())
+            .collect();
+        names.sort_by_cached_key(|n| normalize(n));
+        names.dedup();
+        fn select(id: &'static str, title: &'static str, options: &[&'static str]) -> Filter {
+            SelectFilter {
+                id: id.into(),
+                title: Some(title.into()),
+                options: options.iter().map(|&s| s.into()).collect(),
+                ..Default::default()
+            }
+            .into()
+        }
+        Ok(vec![
+            select("sort", "Trier par", &[NEW, POP, BEST, "A à Z"]),
+            select("type", "Type", &["Tous", "Manga", "Manhwa", "Manhua"]),
+            select("status", "Statut", &["Tous", "En cours", "Terminés"]),
+            select(
+                "count",
+                "Nombre minimum de chapitres",
+                &["0", "10", "25", "50", "100", "150", "200"],
+            ),
+            select(
+                "rating",
+                "Note minimale sur 5",
+                &["0", "3", "3.5", "4", "4.5"],
+            ),
+            MultiSelectFilter {
+                id: "genres".into(),
+                title: Some("Genres".into()),
+                is_genre: true,
+                can_exclude: true,
+                uses_tag_style: true,
+                options: names.into_iter().map(|s| String::from(s).into()).collect(),
+                ..Default::default()
+            }
+            .into(),
+        ])
+    }
+}
+register_source!(
+    Kai,
+    ImageRequestProvider,
+    Home,
+    ListingProvider,
+    DynamicFilters
+);
