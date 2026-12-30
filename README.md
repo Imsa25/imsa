@@ -22,10 +22,7 @@ Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est in
 
 ## Liste de test facultative
 
-Cinq sources restent à tester.
-
-- Black Army v2 utilise l’adresse finale du chapitre et précise les erreurs du lecteur. Certains chargements restent à vérifier.
-- Noble Scans, Ortega Scans, Toon FR et Toonkr sont classés « Principalement du contenu restreint ». Leur visibilité dépend du filtre « Classification du contenu » dans Aidoku.
+Seule Black Army v2 reste en test. Elle utilise l’adresse finale du chapitre et précise les erreurs du lecteur. Certains chargements restent à vérifier.
 
 ```text
 https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
