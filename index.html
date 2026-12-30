@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSA · Sources pour Aidoku</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top left,#203d44,transparent 65%),#0c141e;color:#f6fafb;font:17px/1.55 system-ui}main{width:min(90vw,540px);padding:3rem 0}small{color:#77e9cb;letter-spacing:.14em;font-weight:700}h1{font-size:clamp(4rem,16vw,7rem);line-height:1;letter-spacing:-.07em;margin:.2em 0}p,label{color:#bfced9}a,button{display:block;text-align:center;border:0;border-radius:14px;padding:1rem;background:#77e9cb;color:#10242a;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}label{display:block;margin:2rem 0 .4rem}input{width:100%;border:1px solid #45606c;color:inherit;background:#101e29;padding:1rem;border-radius:12px;font-size:16px}button{background:none;color:#77e9cb;padding:.7rem 0}
+</style>
+<main>
+<small>LISTE DE SOURCES · AIDOKU</small>
+<h1>IMSA</h1>
+<p id="status" aria-live="polite">Liste indépendante pour Aidoku</p>
+<a href="aidoku://addSourceList?url=https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json">Ajouter à Aidoku</a>
+<label for="url">Ajout manuel dans les réglages d’Aidoku</label>
+<input id="url" readonly value="https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json" onclick="this.select()">
+<button type="button">Copier le lien</button>
+</main>
+<script>
+const field=document.querySelector('input');
+document.querySelector('button').onclick=async function(){
+  field.select();
+  try{await navigator.clipboard.writeText(field.value);this.textContent='Lien copié'}
+  catch{this.textContent='Copie le texte sélectionné'}
+};
+fetch('index.min.json').then(r=>r.json()).then(({sources})=>{
+  document.getElementById('status').textContent=sources.length?sources.map(s=>s.name).join(' · '):'Aucune source pour le moment.';
+}).catch(()=>{document.getElementById('status').textContent='Liste momentanément indisponible.'});
+</script>
+</html>
