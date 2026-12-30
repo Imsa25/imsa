@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.mangascantrad",
+    "name": "Manga-Scantrad",
+    "version": 1,
+    "url": "https://manga-scantrad.com",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

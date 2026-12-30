@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.yureiscan",
+    "name": "Yurei Scan",
+    "version": 1,
+    "url": "https://yurei-scan.fr",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

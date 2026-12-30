@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.lelmanga",
+    "name": "Lelmanga",
+    "version": 1,
+    "url": "https://www.lelmanga.com",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

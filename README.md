@@ -10,7 +10,33 @@ Dans les réglages d’Aidoku, ouvrir les listes de sources, toucher **+** et co
 https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 ```
 
-La liste contient [Mangas Kaï](sources/fr.imsa.mangaskai) en français. Les prochaines sources seront disponibles à la même adresse.
+## Sources disponibles
+
+Mangas Kaï v2 reste inchangée. Les premières versions d’AnimeSama, AstralManga, Lelmanga et Yurei Scan ajoutent la recherche, les fiches, les chapitres et la lecture. Lelmanga propose aussi des filtres. AnimeSama utilise la numérotation du serveur et le titre principal de l’œuvre. Les éditions alternatives et les chapitres spéciaux peuvent manquer ou porter un autre numéro.
+
+Les quatre nouveaux modules WebAssembly ont été testés sur des réponses enregistrées des sites. Les premiers et derniers fichiers image ont été vérifiés séparément. La lecture dans Aidoku sur iPhone reste à confirmer. AstralManga nécessite les cookies du site pour charger les images.
+
+## Liste de test facultative
+
+Les paquets de CrunchyScan, Mangakawaii et Manga-Scantrad compilent, mais la lecture n’a pas pu être vérifiée. Ces sources expérimentales peuvent ne pas fonctionner.
+
+```text
+https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
+```
+
+Epsilon Scan, Japscan et Scan-Manga restent en attente. BigSolo, Blue Solo, FMTeam et Sushi-Scan sont déjà disponibles dans [Aidoku Community](https://github.com/Aidoku-Community/sources).
+
+## Compilation des nouvelles sources
+
+Depuis la racine du dépôt avec Rust stable et Python 3, par exemple pour Yurei Scan
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --locked --release --target wasm32-unknown-unknown --manifest-path sources/fr.imsa.yureiscan/Cargo.toml
+python3 package.py yureiscan
+```
+
+Les extensions partagent le code de [reader.rs](shared/reader.rs), sauf Lelmanga et Manga-Scantrad qui utilisent les bibliothèques MangaThemesia et Madara. Les adaptations Rust et les icônes des sept nouvelles sources se fondent sur [Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/1dea1ccd57d97af9ff37b1ab66b62ad1d599df87/src/fr) ([Apache 2.0](LICENSE-APACHE)). Les deux intégrations de bibliothèques adaptent les exemples [Aidoku Community](https://github.com/Aidoku-Community/sources/tree/702aa4dd032e2a4a5b61a6c4b0f79afc98b19090/sources) sous [licence MIT](LICENSE-MIT).
 
 ## Maintenir la liste
 
