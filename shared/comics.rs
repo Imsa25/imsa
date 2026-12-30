@@ -229,39 +229,7 @@ impl Source for Reader {
     }
     fn get_page_list(&self, _: Manga, c: Chapter) -> Result<Vec<Page>> {
         if KIND == "blackarmy" {
-            let id = c
-                .key
-                .split_once("?p=")
-                .ok_or_else(missing)?
-                .1
-                .parse::<u64>()
-                .map_err(|_| missing())?;
-            let raw = fetch(&c.key)?.string()?;
-            let nonce = raw
-                .split_once("'check_chapter'")
-                .and_then(|(_, s)| s.split_once("'nonce', '"))
-                .and_then(|(_, s)| s.split_once('\''))
-                .ok_or_else(missing)?
-                .0;
-            let reader: Value = Request::post(format!("{SITE}/wp-admin/admin-ajax.php"))?
-                .header("Referer", &c.key)
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .body(format!(
-                    "action=check_chapter&chapitre_id={id}&nonce={}",
-                    encode_uri_component(nonce)
-                ))
-                .json_owned()?;
-            if reader["data"]["locked"] == true {
-                return Err(missing());
-            }
-            return pages(
-                reader["data"]["images"]
-                    .as_array()
-                    .ok_or_else(missing)?
-                    .iter()
-                    .filter_map(|s| s.as_str().map(Into::into))
-                    .collect(),
-            );
+            return black_army_pages(&c.key);
         }
         let sel = match KIND {
             "chaostrad" => ".page-container[data-src]",
@@ -280,4 +248,62 @@ impl Source for Reader {
                 .collect(),
         )
     }
+}
+
+fn black_army_pages(key: &str) -> Result<Vec<Page>> {
+    let id = key
+        .split_once("?p=")
+        .and_then(|(_, v)| v.split('&').next()?.parse::<u64>().ok())
+        .ok_or_else(missing)?;
+    // The short permalink redirects to the chapter. Use that page as the form's origin.
+    let page = fetch(key)?.header("Cache-Control", "no-cache").send()?;
+    let referer = page
+        .get_url()
+        .filter(|u| u.starts_with(&format!("{SITE}/")))
+        .unwrap_or_else(|| key.into());
+    let raw = page.get_string()?;
+    let token = raw.split_once("check_chapter")
+        .and_then(|(_,s)|s.split_once("nonce"))
+        .and_then(|(_,s)|s.split_once(','))
+        .and_then(|(_,s)|s.trim().split(['\'', '"']).nth(1))
+        .filter(|s|!s.is_empty() && s.chars().all(|c|c.is_ascii_alphanumeric() || c=='_' || c=='-'))
+        .ok_or_else(||AidokuError::Message("Black Army — formulaire de lecture introuvable. Ouvre le chapitre dans la WebView pour vérifier sa disponibilité.".into()))?;
+    let response = Request::post(format!("{SITE}/wp-admin/admin-ajax.php"))?
+        .header("Referer", &referer)
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .body(format!(
+            "action=check_chapter&chapitre_id={id}&nonce={}",
+            encode_uri_component(token)
+        ))
+        .send()?;
+    let status = response.status_code();
+    if status != 200 {
+        return Err(AidokuError::Message(format!(
+            "Black Army — lecteur indisponible (HTTP {status}, chapitre {id})."
+        )));
+    }
+    let reader: Value = response.get_json_owned().map_err(|_| {
+        AidokuError::Message(format!(
+            "Black Army — réponse illisible pour le chapitre {id}."
+        ))
+    })?;
+    if reader["data"]["locked"] == true {
+        return Err(AidokuError::Message(
+            "Black Army — ce chapitre est verrouillé sur le site.".into(),
+        ));
+    }
+    let images = reader["data"]["images"]
+        .as_array()
+        .filter(|xs| !xs.is_empty() && reader["success"] != false)
+        .ok_or_else(|| {
+            AidokuError::Message(format!(
+                "Black Army — aucune image disponible pour le chapitre {id}."
+            ))
+        })?;
+    pages(
+        images
+            .iter()
+            .map(|s| s.as_str().map(Into::into).ok_or_else(missing))
+            .collect::<Result<Vec<String>>>()?,
+    )
 }

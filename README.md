@@ -12,25 +12,21 @@ https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 
 ## Sources disponibles
 
-Mangas Kaï v2, Mangakawaii v2 et Manga-Scantrad v1 sont disponibles dans la liste principale. Les premières versions d’AnimeSama, AstralManga, Lelmanga et Yurei Scan ajoutent la recherche, les fiches, les chapitres et la lecture. Lelmanga propose aussi des filtres. AnimeSama utilise la numérotation du serveur et le titre principal de l’œuvre. Les éditions alternatives et les chapitres spéciaux peuvent manquer ou porter un autre numéro.
+Les 17 sources suivantes ont été validées sur iPhone.
 
-Les quatre nouveaux modules WebAssembly ont été testés sur des réponses enregistrées des sites. Les premiers et derniers fichiers image ont été vérifiés séparément. Les sept sources de la liste principale ont été confirmées sur iPhone. AstralManga nécessite les cookies du site pour charger les images.
+AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Poseidon Scans, Scan VF, Yurei Scan.
+
+MangaNova affiche les chapitres liés depuis la fiche publique. AnimeSama peut omettre des éditions alternatives. AstralManga nécessite les cookies du site pour charger les images.
 
 Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
 
 ## Liste de test facultative
 
-La liste contient 19 extensions à essayer dans Aidoku. Les sept sources principales restent inchangées.
+Six sources restent à tester.
 
-| Vérification | Sources |
-| --- | --- |
-| Catalogue, chapitres et pages vérifiés sur un exemple par site | Aniverse, Blossom Scans, ChaosTrad, Dassou Scan, Lelscan-VF, MangaNova, Noble Scans, Ortega Scans, Pantheon Scan, Poseidon Scans, Scan VF, Toon FR, Toonkr |
-| Catalogue et chapitres vérifiés, lecture à confirmer | Black Army (requête du lecteur refusée), Toonaki (connexion requise dans la WebView) |
-| Compilation vérifiée, accès au site limité | Banchan Scan, FuryoSquad et MangaHub.fr (HTTP 403), Solaris Scans (maintenance) |
-
-Les tests exécutent les modules WebAssembly avec des réponses enregistrées. Pour le premier groupe, la première et la dernière image du chapitre testé ont été chargées séparément. La lecture sur iPhone reste à valider. MangaNova liste les chapitres liés depuis la fiche publique. Certains catalogues ou chapitres peuvent être incomplets. Noble Scans, Ortega Scans, Toon FR et Toonkr sont classés pour adultes et peuvent être masqués par les filtres.
-
-Cinq sites ne figurent pas dans la liste de test. Epsilon Scan, Japscan et MangaMoins ont refusé les requêtes de catalogue ou de lecture. Le lecteur de Nebula Scans exige une clé et Scan-Manga a renvoyé une erreur 404.
+- Black Army v2 utilise l’adresse finale du chapitre et précise les erreurs du lecteur. Certains chargements restent à vérifier.
+- Pantheon Scan attend une confirmation sur iPhone.
+- Noble Scans, Ortega Scans, Toon FR et Toonkr sont classés « Principalement du contenu restreint ». Leur visibilité dépend du filtre « Classification du contenu » dans Aidoku.
 
 ```text
 https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
