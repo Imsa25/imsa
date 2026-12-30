@@ -12,14 +12,15 @@ https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 
 ## Sources disponibles
 
-Mangas Kaï v2 et Manga-Scantrad v1 sont disponibles dans la liste principale. Les premières versions d’AnimeSama, AstralManga, Lelmanga et Yurei Scan ajoutent la recherche, les fiches, les chapitres et la lecture. Lelmanga propose aussi des filtres. AnimeSama utilise la numérotation du serveur et le titre principal de l’œuvre. Les éditions alternatives et les chapitres spéciaux peuvent manquer ou porter un autre numéro.
+Mangas Kaï v2, Mangakawaii v2 et Manga-Scantrad v1 sont disponibles dans la liste principale. Les premières versions d’AnimeSama, AstralManga, Lelmanga et Yurei Scan ajoutent la recherche, les fiches, les chapitres et la lecture. Lelmanga propose aussi des filtres. AnimeSama utilise la numérotation du serveur et le titre principal de l’œuvre. Les éditions alternatives et les chapitres spéciaux peuvent manquer ou porter un autre numéro.
 
-Les quatre nouveaux modules WebAssembly ont été testés sur des réponses enregistrées des sites. Les premiers et derniers fichiers image ont été vérifiés séparément. Les six sources de la liste principale ont été confirmées sur iPhone. AstralManga nécessite les cookies du site pour charger les images.
+Les quatre nouveaux modules WebAssembly ont été testés sur des réponses enregistrées des sites. Les premiers et derniers fichiers image ont été vérifiés séparément. Les sept sources de la liste principale ont été confirmées sur iPhone. AstralManga nécessite les cookies du site pour charger les images.
+
+Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
 
 ## Liste de test facultative
 
-- Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
-- CrunchyScan v2 utilise le tri par popularité du site et signale les erreurs HTTP du catalogue. Le site était inaccessible depuis l’environnement de test (HTTP 503).
+La liste de test est actuellement vide.
 
 ```text
 https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
