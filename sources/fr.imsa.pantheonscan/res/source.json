@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.pantheonscan",
+    "name": "Pantheon Scan",
+    "version": 1,
+    "url": "https://pantheon-scan.com",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "pantheonscan"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aidoku = { git = "https://github.com/Aidoku/aidoku-rs.git", version = "0.3.0" }
+madara = { git = "https://github.com/Aidoku-Community/sources.git", rev = "702aa4dd032e2a4a5b61a6c4b0f79afc98b19090" }
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+strip = true
+lto = true

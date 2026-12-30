@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.blackarmy",
+    "name": "Black Army",
+    "version": 1,
+    "url": "https://blackarmy.fr",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

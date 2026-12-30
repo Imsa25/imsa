@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.toonaki",
+    "name": "Toonaki",
+    "version": 1,
+    "url": "https://toonaki.com",
+    "contentRating": 0,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

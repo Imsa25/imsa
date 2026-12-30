@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.noblescans",
+    "name": "Noble Scans",
+    "version": 1,
+    "url": "https://noble-scans.com",
+    "contentRating": 2,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

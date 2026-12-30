@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.solarisscans",
+    "name": "Solaris Scans",
+    "version": 1,
+    "url": "https://solaris-scans.fr",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

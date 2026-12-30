@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.toonfr",
+    "name": "Toon FR",
+    "version": 1,
+    "url": "https://toonfr.com",
+    "contentRating": 2,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

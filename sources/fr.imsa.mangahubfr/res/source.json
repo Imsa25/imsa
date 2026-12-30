@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.mangahubfr",
+    "name": "MangaHub.fr",
+    "version": 1,
+    "url": "https://mangahub.fr",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

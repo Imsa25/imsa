@@ -20,13 +20,23 @@ Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est in
 
 ## Liste de test facultative
 
-La liste de test est actuellement vide.
+La liste contient 19 extensions à essayer dans Aidoku. Les sept sources principales restent inchangées.
+
+| Vérification | Sources |
+| --- | --- |
+| Catalogue, chapitres et pages vérifiés sur un exemple par site | Aniverse, Blossom Scans, ChaosTrad, Dassou Scan, Lelscan-VF, MangaNova, Noble Scans, Ortega Scans, Pantheon Scan, Poseidon Scans, Scan VF, Toon FR, Toonkr |
+| Catalogue et chapitres vérifiés, lecture à confirmer | Black Army (requête du lecteur refusée), Toonaki (connexion requise dans la WebView) |
+| Compilation vérifiée, accès au site limité | Banchan Scan, FuryoSquad et MangaHub.fr (HTTP 403), Solaris Scans (maintenance) |
+
+Les tests exécutent les modules WebAssembly avec des réponses enregistrées. Pour le premier groupe, la première et la dernière image du chapitre testé ont été chargées séparément. La lecture sur iPhone reste à valider. MangaNova liste les chapitres liés depuis la fiche publique. Certains catalogues ou chapitres peuvent être incomplets. Noble Scans, Ortega Scans, Toon FR et Toonkr sont classés pour adultes et peuvent être masqués par les filtres.
+
+Cinq sites ne figurent pas dans la liste de test. Epsilon Scan, Japscan et MangaMoins ont refusé les requêtes de catalogue ou de lecture. Le lecteur de Nebula Scans exige une clé et Scan-Manga a renvoyé une erreur 404.
 
 ```text
 https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
 ```
 
-Epsilon Scan, Japscan et Scan-Manga restent en attente. BigSolo, Blue Solo, FMTeam et Sushi-Scan sont déjà disponibles dans [Aidoku Community](https://github.com/Aidoku-Community/sources).
+BigSolo, Blue Solo, FMTeam et Sushi-Scan sont déjà disponibles dans [Aidoku Community](https://github.com/Aidoku-Community/sources).
 
 ## Compilation des nouvelles sources
 
@@ -38,7 +48,7 @@ cargo build --locked --release --target wasm32-unknown-unknown --manifest-path s
 python3 package.py yureiscan
 ```
 
-Les extensions partagent le code de [reader.rs](shared/reader.rs), sauf Lelmanga et Manga-Scantrad qui utilisent les bibliothèques MangaThemesia et Madara. Les adaptations Rust et les icônes des sept nouvelles sources se fondent sur [Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/1dea1ccd57d97af9ff37b1ab66b62ad1d599df87/src/fr) ([Apache 2.0](LICENSE-APACHE)). Les deux intégrations de bibliothèques adaptent les exemples [Aidoku Community](https://github.com/Aidoku-Community/sources/tree/702aa4dd032e2a4a5b61a6c4b0f79afc98b19090/sources) sous [licence MIT](LICENSE-MIT).
+Les extensions utilisent les [modules partagés](shared/) ou les bibliothèques MangaThemesia et Madara. Les adaptations Rust et les icônes se fondent sur [Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/1dea1ccd57d97af9ff37b1ab66b62ad1d599df87/src/fr) ([Apache 2.0](LICENSE-APACHE)). Les intégrations de bibliothèques adaptent les exemples [Aidoku Community](https://github.com/Aidoku-Community/sources/tree/702aa4dd032e2a4a5b61a6c4b0f79afc98b19090/sources) sous [licence MIT](LICENSE-MIT).
 
 ## Maintenir la liste
 

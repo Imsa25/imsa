@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.blossomscans",
+    "name": "Blossom Scans",
+    "version": 1,
+    "url": "https://blossom-scans.fr",
+    "contentRating": 0,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}
