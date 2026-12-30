@@ -22,7 +22,7 @@ Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est in
 
 ## Liste de test facultative
 
-Seule Black Army v2 reste en test. Elle utilise l’adresse finale du chapitre et précise les erreurs du lecteur. Certains chargements restent à vérifier.
+La liste de test est actuellement vide.
 
 ```text
 https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
