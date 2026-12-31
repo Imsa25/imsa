@@ -1,0 +1,21 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Mis à jour",
+      "Les plus lus aujourd’hui",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "",
+      "updated",
+      "views",
+      "az",
+      "za"
+    ]
+  }
+]

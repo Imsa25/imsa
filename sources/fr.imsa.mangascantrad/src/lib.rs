@@ -9,7 +9,12 @@ const BASE_URL: &str = "https://manga-scantrad.com";
 
 struct MangaScantrad;
 
+include!("../../../shared/madara_home.rs");
 impl Impl for MangaScantrad {
+    fn get_home(&self, params: &Params) -> aidoku::Result<aidoku::HomeLayout> {
+        madara_home(self, params)
+    }
+
     fn new() -> Self {
         Self
     }
@@ -48,6 +53,8 @@ impl Impl for MangaScantrad {
 
 register_source!(
     Madara<MangaScantrad>,
+    Home,
+    ListingProvider,
     DeepLinkHandler,
     MigrationHandler,
     ImageRequestProvider

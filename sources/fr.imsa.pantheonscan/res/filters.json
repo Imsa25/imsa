@@ -1,0 +1,35 @@
+[
+  {
+    "id": "m_orderby",
+    "type": "select",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Dernières sorties",
+      "A à Z",
+      "Meilleures notes",
+      "Tendances",
+      "Les plus lus",
+      "Nouvelles séries"
+    ],
+    "ids": [
+      "",
+      "latest",
+      "alphabet",
+      "rating",
+      "trending",
+      "views",
+      "new-manga"
+    ]
+  },
+  {
+    "id": "author",
+    "type": "text",
+    "title": "Auteur"
+  },
+  {
+    "id": "artist",
+    "type": "text",
+    "title": "Dessinateur"
+  }
+]

@@ -40,8 +40,38 @@ fn embedded(raw: &str, field: &str, required: &str) -> Result<Vec<Value>> {
     }
     Err(missing())
 }
-fn listing(q: &str, p: i32) -> Result<MangaPageResult> {
+fn listing(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> {
     let enc = encode_uri_component(q);
+    let order = selected(filters, "sort");
+    let options = if KIND == "aniverse" {
+        params(filters, &["sort", "kind", "status", "genres", "type"])
+    } else {
+        String::new()
+    };
+    let search = KIND == "aniverse" && (!q.is_empty() || !options.is_empty());
+    if KIND == "poseidonscans" && q.is_empty() && order == "latest" {
+        let data = json(&format!("/api/manga/lastchapters?limit=16&page={p}"))?;
+        let entries = data["data"]
+            .as_array()
+            .ok_or_else(missing)?
+            .iter()
+            .filter_map(|row| {
+                let slug = row["slug"].as_str()?;
+                let key = format!("{SITE}/serie/{slug}");
+                Some(Manga {
+                    url: Some(key.clone()),
+                    key,
+                    title: row["title"].as_str()?.into(),
+                    cover: absolute(&format!("/api/covers/{slug}.webp")),
+                    ..Default::default()
+                })
+            })
+            .collect();
+        return Ok(MangaPageResult {
+            entries,
+            has_next_page: i64::from(p) * 16 < data["total"].as_i64().unwrap_or(0),
+        });
+    }
     let mut entries: Vec<Manga> = Vec::new();
     if matches!(KIND, "toonaki" | "poseidonscans" | "manganova") {
         let (path, selector, title) = match KIND {
@@ -91,6 +121,9 @@ fn listing(q: &str, p: i32) -> Result<MangaPageResult> {
                 ..Default::default()
             });
         }
+        if KIND == "manganova" {
+            by_title(&mut entries, order);
+        }
         let has_next_page = KIND == "poseidonscans"
             && d.select_first(format!("a[href*='page={}']", p + 1))
                 .is_some();
@@ -102,9 +135,9 @@ fn listing(q: &str, p: i32) -> Result<MangaPageResult> {
             has_next_page,
         });
     }
-    let (path, field, prefix) = match KIND {
+    let (mut path, field, prefix) = match KIND {
         "banchanscan" => ("/api/home-data".into(), "webtoons", "/webtoon/"),
-        "aniverse" if q.is_empty() => (format!("/api/manga?page={p}"), "items", "/manga/"),
+        "aniverse" if !search => (format!("/api/manga?page={p}"), "items", "/manga/"),
         "aniverse" => (
             format!("/api/anime/search?media=manga&q={enc}&page={p}&pageSize=40"),
             "data",
@@ -122,14 +155,45 @@ fn listing(q: &str, p: i32) -> Result<MangaPageResult> {
             "/serie/",
         ),
         _ => (
-            format!("/api/series?page={p}&limit=36&sort=popularity&search={enc}"),
+            format!(
+                "/api/series?page={p}&limit=36&sort={}&search={enc}",
+                if order.is_empty() {
+                    "popularity"
+                } else {
+                    order
+                }
+            ),
             "data",
             "/serie/",
         ),
     };
+    if search {
+        path.push_str(&options);
+    }
+    if KIND == "blossomscans" {
+        path.push_str(&params(filters, &["genres", "status"]));
+    }
     let j = json(&path)?;
     let items = j[field].as_array().ok_or_else(missing)?;
-    for item in items {
+    let mut rows: Vec<_> = items.iter().collect();
+    if KIND == "banchanscan" {
+        if order == "updated" {
+            rows.sort_by(|a, b| b["updated_at"].as_str().cmp(&a["updated_at"].as_str()));
+        } else if order == "views" {
+            let views = j["dailyTopViews"].as_array().ok_or_else(missing)?;
+            let count = |row: &&Value| {
+                views
+                    .iter()
+                    .find(|x| x["webtoon_id"] == row["id"])
+                    .and_then(|x| scalar(&x["view_count"]))
+                    .and_then(|x| x.parse::<u64>().ok())
+                    .unwrap_or_default()
+            };
+            rows.retain(|row| count(row) > 0);
+            rows.sort_by_cached_key(|row| core::cmp::Reverse(count(row)));
+        }
+    }
+    for item in rows {
         let Some(title) = item["title"].as_str() else {
             continue;
         };
@@ -168,9 +232,12 @@ fn listing(q: &str, p: i32) -> Result<MangaPageResult> {
             ..Default::default()
         })
     }
+    if KIND == "banchanscan" {
+        by_title(&mut entries, order);
+    }
     let more = match KIND {
         "banchanscan" => false,
-        "aniverse" if q.is_empty() => j["hasNextPage"] == true,
+        "aniverse" if !search => j["hasNextPage"] == true,
         "ortegascans" => j["hasMore"] == true,
         "toonkr" if !q.is_empty() => false,
         "aniverse" | "toonkr" => {
@@ -200,9 +267,9 @@ impl Source for Reader {
         &self,
         q: Option<String>,
         p: i32,
-        _: Vec<FilterValue>,
+        filters: Vec<FilterValue>,
     ) -> Result<MangaPageResult> {
-        listing(q.unwrap_or_default().trim(), p)
+        listing(q.unwrap_or_default().trim(), p, &filters)
     }
     fn get_manga_update(&self, mut m: Manga, details: bool, load: bool) -> Result<Manga> {
         let slug = m

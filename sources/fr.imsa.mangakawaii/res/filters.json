@@ -1,0 +1,90 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Mis à jour",
+      "Les plus lus",
+      "Meilleures notes",
+      "Nouveaux",
+      "A à Z"
+    ],
+    "ids": [
+      "",
+      "last_updated",
+      "views",
+      "score",
+      "created_at",
+      "name"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "types[]",
+    "title": "Type",
+    "options": [
+      "Tous",
+      "Comic",
+      "Doujinshi",
+      "Manga",
+      "Manhua",
+      "Manhwa",
+      "One shot",
+      "Webtoon"
+    ],
+    "ids": [
+      "",
+      "comic",
+      "doujinshi",
+      "manga",
+      "manhua",
+      "manhwa",
+      "one-shot",
+      "webtoon"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "status[]",
+    "title": "Statut",
+    "options": [
+      "Tous",
+      "Abandonné",
+      "En cours",
+      "En pause",
+      "Terminé"
+    ],
+    "ids": [
+      "",
+      "abandonne",
+      "en-cours",
+      "en-pause",
+      "termine"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "min_ch",
+    "title": "Minimum de chapitres",
+    "options": [
+      "Aucun",
+      "10",
+      "25",
+      "50",
+      "100",
+      "150",
+      "200"
+    ],
+    "ids": [
+      "",
+      "10",
+      "25",
+      "50",
+      "100",
+      "150",
+      "200"
+    ]
+  }
+]

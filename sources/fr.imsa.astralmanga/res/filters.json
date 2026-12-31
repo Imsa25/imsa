@@ -1,0 +1,57 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Meilleures notes",
+      "Publications récentes",
+      "A à Z"
+    ],
+    "ids": [
+      "",
+      "note",
+      "publishDate",
+      "title"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "includedTypes",
+    "title": "Type",
+    "options": [
+      "Tous",
+      "Manga",
+      "Manhwa",
+      "Manhua",
+      "Novel"
+    ],
+    "ids": [
+      "",
+      "MANGA",
+      "MANHWA",
+      "MANHUA",
+      "NOVEL"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "includedStatuses",
+    "title": "Statut",
+    "options": [
+      "Tous",
+      "En cours",
+      "Terminé",
+      "En pause",
+      "Annulé"
+    ],
+    "ids": [
+      "",
+      "ON_GOING",
+      "COMPLETED",
+      "PAUSED",
+      "ABORTED"
+    ]
+  }
+]

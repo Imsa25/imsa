@@ -10,9 +10,11 @@ fn image(e: Element) -> Option<String> {
     .iter()
     .find_map(|attr| e.attr(attr).and_then(|s| absolute(&s)))
 }
-fn list(q: &str, p: i32) -> Result<MangaPageResult> {
+fn list(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> {
     let enc = encode_uri_component(q);
-    let (path, card, anchor, title) = match KIND {
+    let order = selected(filters, "sort");
+    let latest = order == "latest" && q.is_empty();
+    let (mut path, card, anchor, title) = match KIND {
         "chaostrad" => (
             "/comics".into(),
             ".series-row",
@@ -24,6 +26,18 @@ fn list(q: &str, p: i32) -> Result<MangaPageResult> {
             "#fs-tous .fs-card-body",
             ".fs-card-img-container a",
             ".fs-comic-title a",
+        ),
+        "scanvf" if latest => (
+            format!("/latest-release?page={p}"),
+            "div.manga-item",
+            ".manga-heading a",
+            ".manga-heading a",
+        ),
+        "lelscanvf" if latest => (
+            format!("/?page={p}"),
+            "section.ls-section:has(#ls-latest-title) .ls-card",
+            "a.ls-cover",
+            ".ls-title",
         ),
         "scanvf" => (
             format!("/manga-list?page={p}"),
@@ -89,7 +103,14 @@ fn list(q: &str, p: i32) -> Result<MangaPageResult> {
             has_next_page: false,
         });
     }
+    match KIND {
+        "scanvf" if !latest => path.push_str(&params(filters, &["cat"])),
+        "lelscanvf" if !latest => path.push_str(&params(filters, &["genre[]", "type", "status"])),
+        "dassouscan" => path.push_str(&params(filters, &["tri", "genre", "type", "status"])),
+        _ => {}
+    }
     let d = html(&path)?;
+    let mut dates = Vec::new();
     let mut entries = Vec::new();
     for el in d.select(card).ok_or_else(missing)? {
         let Some(key) = el.select_first(anchor).and_then(|a| a.attr("abs:href")) else {
@@ -110,15 +131,39 @@ fn list(q: &str, p: i32) -> Result<MangaPageResult> {
         if entries.iter().any(|m: &Manga| m.key == key) {
             continue;
         }
+        if KIND == "chaostrad" {
+            dates.push(
+                el.attr("data-date")
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .unwrap_or_default(),
+            );
+        }
+        let cover = if KIND == "scanvf" && latest {
+            let slug = key.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+            absolute(&format!("/uploads/manga/{slug}/cover/cover_250x350.jpg"))
+        } else {
+            el.select_first("img").and_then(image)
+        };
         entries.push(Manga {
             key: key.clone(),
             url: Some(key),
             title: name,
-            cover: el.select_first("img").and_then(image),
+            cover,
             ..Default::default()
         })
     }
-    if entries.is_empty() && q.is_empty() && p == 1 {
+    if KIND == "chaostrad" && matches!(order, "recent" | "oldest") {
+        let mut dated: Vec<_> = dates.into_iter().zip(entries).collect();
+        dated.sort_by_key(|x| x.0);
+        if order == "recent" {
+            dated.reverse();
+        }
+        entries = dated.into_iter().map(|(_, m)| m).collect();
+    }
+    if matches!(KIND, "chaostrad" | "furyosquad") {
+        by_title(&mut entries, order);
+    }
+    if entries.is_empty() && q.is_empty() && p == 1 && filters.is_empty() {
         return Err(missing());
     }
     let next = d
@@ -160,9 +205,9 @@ impl Source for Reader {
         &self,
         q: Option<String>,
         p: i32,
-        _: Vec<FilterValue>,
+        filters: Vec<FilterValue>,
     ) -> Result<MangaPageResult> {
-        list(q.unwrap_or_default().trim(), p)
+        list(q.unwrap_or_default().trim(), p, &filters)
     }
     fn get_manga_update(&self, mut m: Manga, details: bool, load: bool) -> Result<Manga> {
         let d = html(&m.key)?;

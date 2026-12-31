@@ -1,0 +1,21 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Plus récents",
+      "Plus anciens",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "",
+      "recent",
+      "oldest",
+      "az",
+      "za"
+    ]
+  }
+]

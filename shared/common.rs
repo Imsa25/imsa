@@ -87,4 +87,4 @@ impl ImageRequestProvider for Reader {
         Ok(Request::get(url)?.header("Referer", &format!("{SITE}/")))
     }
 }
-register_source!(Reader, ImageRequestProvider);
+include!("discovery.rs");

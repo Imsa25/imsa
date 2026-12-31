@@ -1,0 +1,123 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "Popularité",
+      "Note",
+      "Titre",
+      "Plus récents"
+    ],
+    "ids": [
+      "",
+      "popularity",
+      "rating",
+      "title",
+      "newest"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "kind",
+    "title": "Origine",
+    "options": [
+      "Tous",
+      "Manga (Japon)",
+      "Manhwa (Corée)",
+      "Manhua (Chine)",
+      "Autres comics"
+    ],
+    "ids": [
+      "",
+      "manga",
+      "manhwa",
+      "manhua",
+      "comic"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "status",
+    "title": "Statut",
+    "options": [
+      "Tous",
+      "En cours",
+      "Terminé",
+      "À venir",
+      "En pause",
+      "Annulé"
+    ],
+    "ids": [
+      "",
+      "Ongoing",
+      "Finished",
+      "Upcoming",
+      "On hiatus",
+      "Cancelled"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "type",
+    "title": "Format",
+    "options": [
+      "Tous",
+      "Manga",
+      "One-shot"
+    ],
+    "ids": [
+      "",
+      "Manga",
+      "One-shot"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "genres",
+    "title": "Genre",
+    "options": [
+      "Tous",
+      "Action",
+      "Aventure",
+      "Comédie",
+      "Drame",
+      "Ecchi",
+      "Fantasy",
+      "Horreur",
+      "Mahou shoujo",
+      "Mecha",
+      "Musique",
+      "Mystère",
+      "Psychologique",
+      "Romance",
+      "Science-fiction",
+      "Tranche de vie",
+      "Sport",
+      "Surnaturel",
+      "Thriller"
+    ],
+    "ids": [
+      "",
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Drama",
+      "Ecchi",
+      "Fantasy",
+      "Horror",
+      "Mahou Shoujo",
+      "Mecha",
+      "Music",
+      "Mystery",
+      "Psychological",
+      "Romance",
+      "Sci-Fi",
+      "Slice of Life",
+      "Sports",
+      "Supernatural",
+      "Thriller"
+    ]
+  }
+]

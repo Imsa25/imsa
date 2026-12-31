@@ -132,8 +132,16 @@ fn arrays(s: &str, field: &str) -> Vec<Vec<Value>> {
         })
         .collect()
 }
-fn astral(query: &str, page: i32) -> Result<MangaPageResult> {
+fn astral(query: &str, page: i32, filters: &[FilterValue]) -> Result<MangaPageResult> {
     let mut url = format!("{SITE}/api/mangas?page={page}&pageSize=12");
+    let order = match selected(filters, "sort") {
+        "note" => "&sortBy=note&sortOrder=desc",
+        "title" => "&sortBy=title&sortOrder=asc",
+        "publishDate" => "&sortBy=publishDate&sortOrder=desc",
+        _ => "",
+    };
+    url.push_str(order);
+    url.push_str(&params(filters, &["includedStatuses", "includedTypes"]));
     if !query.is_empty() {
         url.push_str(&format!("&query={query}"))
     }
@@ -199,12 +207,21 @@ impl Source for Reader {
         &self,
         query: Option<String>,
         page: i32,
-        _: Vec<FilterValue>,
+        filters: Vec<FilterValue>,
     ) -> Result<MangaPageResult> {
         let q = query.unwrap_or_default().trim().to_lowercase();
         let enc = encode_uri_component(&q);
+        let order = selected(&filters, "sort");
+        let latest = order == "latest" && q.is_empty();
         let (path, selector, title, next) = match KIND {
-            "astralmanga" => return astral(&enc, page),
+            "astralmanga" => return astral(&enc, page, &filters),
+            "animesama" if latest => (
+                "/".into(),
+                "#containerAjoutsScans a.as-carte-lien",
+                ".as-carte-titre",
+                "",
+            ),
+            "yureiscan" if latest => ("/".into(), "a.sortie-item", ".sortie-title", ""),
             "animesama" => (
                 format!(
                     "/catalogue?type%5B%5D=Scans&page={page}{}",
@@ -247,7 +264,23 @@ impl Source for Reader {
             ),
             _ => return Err(missing()),
         };
-        let url = format!("{SITE}{path}");
+        let mut url = format!("{SITE}{path}");
+        if KIND == "animesama" && !latest {
+            url.push_str(&params(&filters, &["genre[]"]));
+        }
+        if KIND == "mangakawaii" && q.is_empty() {
+            url.push_str(&params(
+                &filters,
+                &["sort", "types[]", "status[]", "min_ch"],
+            ));
+            if !order.is_empty() {
+                url.push_str(if order == "name" {
+                    "&dir=asc"
+                } else {
+                    "&dir=desc"
+                });
+            }
+        }
         let d = if KIND == "crunchyscan" {
             let response = fetch(&url)?
                 .send()
@@ -262,11 +295,26 @@ impl Source for Reader {
         } else {
             html(&url)?
         };
-        let entries: Vec<_> = d
+        let mut entries: Vec<_> = d
             .select(selector)
             .ok_or_else(missing)?
             .filter_map(|a| {
-                let key = a.attr("abs:href")?;
+                let mut key = a.attr("abs:href")?;
+                if latest && KIND == "animesama" {
+                    key = key.split("/scan/").next()?.trim_end_matches('/').into();
+                }
+                if latest && KIND == "yureiscan" {
+                    let id = key.split("?id=").nth(1)?.split('&').next()?;
+                    key = format!("{SITE}/manga?id={id}");
+                }
+                let status = selected(&filters, "status");
+                if KIND == "yureiscan"
+                    && !latest
+                    && !status.is_empty()
+                    && a.select_first(".status-badge")?.text()?.trim() != status
+                {
+                    return None;
+                }
                 let title = a
                     .select_first(title)
                     .and_then(|e| e.text())
@@ -283,7 +331,21 @@ impl Source for Reader {
                 })
             })
             .collect();
-        if q.is_empty() && entries.is_empty() && page == 1 {
+        if latest {
+            let mut keys = Vec::new();
+            entries.retain(|m| {
+                if keys.contains(&m.key) {
+                    false
+                } else {
+                    keys.push(m.key.clone());
+                    true
+                }
+            });
+        }
+        if KIND == "yureiscan" {
+            by_title(&mut entries, order);
+        }
+        if q.is_empty() && entries.is_empty() && page == 1 && filters.is_empty() {
             return Err(missing());
         }
         Ok(MangaPageResult {
@@ -464,4 +526,4 @@ impl ImageRequestProvider for Reader {
         Ok(Request::get(url)?.header("Referer", &format!("{SITE}/")))
     }
 }
-register_source!(Reader, ImageRequestProvider);
+include!("discovery.rs");

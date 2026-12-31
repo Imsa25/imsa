@@ -6,7 +6,12 @@ const BASE_URL: &str = "https://pantheon-scan.com";
 
 struct FrenchMadara;
 
+include!("../../../shared/madara_home.rs");
 impl Impl for FrenchMadara {
+    fn get_home(&self, params: &Params) -> aidoku::Result<aidoku::HomeLayout> {
+        madara_home(self, params)
+    }
+
     fn new() -> Self {
         Self
     }
@@ -24,6 +29,8 @@ impl Impl for FrenchMadara {
 
 register_source!(
     Madara<FrenchMadara>,
+    Home,
+    ListingProvider,
     DeepLinkHandler,
     MigrationHandler,
     ImageRequestProvider

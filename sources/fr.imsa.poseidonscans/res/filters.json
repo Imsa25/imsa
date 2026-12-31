@@ -1,0 +1,15 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Parcourir",
+    "options": [
+      "Catalogue",
+      "Dernières sorties"
+    ],
+    "ids": [
+      "",
+      "latest"
+    ]
+  }
+]

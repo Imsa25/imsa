@@ -14,15 +14,34 @@ https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 
 ## Sources disponibles
 
-Les 18 sources suivantes ont été validées sur iPhone.
+La liste regroupe 18 sources. Les nouvelles rubriques restent à confirmer sur iPhone.
 
 AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Pantheon Scan, Poseidon Scans, Scan VF, Yurei Scan.
 
 MangaNova affiche les chapitres liés depuis la fiche publique. AnimeSama peut omettre des éditions alternatives. AstralManga nécessite les cookies du site pour charger les images.
 
-Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
+Mangakawaii conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
 
 BigSolo, Blue Solo, FMTeam et Sushi-Scan sont déjà disponibles dans [Aidoku Community](https://github.com/Aidoku-Community/sources).
+
+## Accueil et filtres
+
+Dans **Parcourir**, actualise la liste et installe les mises à jour des sources déjà présentes. Tu peux ensuite ouvrir chaque source pour accéder aux rubriques et à la recherche filtrée. Les identifiants des séries restent inchangés.
+
+| Sources | Rubriques et filtres disponibles |
+| --- | --- |
+| Mangas Kaï | Sorties, popularité hebdomadaire, notes, genres, type, statut et minimum de chapitres |
+| Aniverse, AstralManga, Dassou Scan | Classements et filtres par type ou statut |
+| Mangakawaii | Sorties, lectures, notes, type, statut et minimum de chapitres dans le catalogue sans recherche par titre |
+| Blossom Scans | Sorties, popularité, nouveautés, genres et statut |
+| Banchan Scan | Mises à jour, lectures du jour et ordre alphabétique |
+| AnimeSama, Lelscan-VF, Scan VF | Sorties et catalogue par genre |
+| Yurei Scan | Sorties, statut et ordre alphabétique |
+| Poseidon Scans | Catalogue et dernières sorties |
+| ChaosTrad | Date de sortie et ordre alphabétique |
+| FuryoSquad, MangaNova | A à Z et Z à A |
+| Lelmanga | Classement des lectures et nouvelles séries en complément des rubriques du site |
+| Manga-Scantrad, Pantheon Scan | Sorties, lectures, notes et recherche par auteur ou dessinateur |
 
 ## Compilation des nouvelles sources
 

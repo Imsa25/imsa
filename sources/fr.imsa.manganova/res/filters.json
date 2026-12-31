@@ -1,0 +1,17 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Par défaut",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "",
+      "az",
+      "za"
+    ]
+  }
+]
