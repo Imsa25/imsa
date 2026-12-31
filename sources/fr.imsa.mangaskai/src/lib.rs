@@ -1,4 +1,6 @@
 #![no_std]
+#[path = "../../../shared/v3.rs"]
+mod v3;
 use aidoku::{
     AidokuError, Chapter, FilterValue, Manga, MangaPageResult, MangaStatus, Page, PageContent,
     Result, Source,
@@ -13,9 +15,8 @@ const SITE: &str = "https://mangaskai.com";
 struct Kai;
 
 fn fetch(path: &str, referer: &str) -> Result<Value> {
-    Request::get(format!("{SITE}/wp/{path}"))?
-        .header("Referer", referer)
-        .json_owned()
+    v3::read(|| Ok(Request::get(format!("{SITE}/wp/{path}"))?.header("Referer", referer)))?
+        .get_json_owned()
 }
 
 fn array(v: &Value) -> Result<&Vec<Value>> {
@@ -125,6 +126,9 @@ impl Source for Kai {
                     .collect(),
             );
         }
+        if chapters && let Some(rows) = manga.chapters.as_mut() {
+            v3::clean(rows);
+        }
         Ok(manga)
     }
 
@@ -180,7 +184,11 @@ fn catalogue(
         filters
             .iter()
             .find_map(|f| match f {
-                FilterValue::Select { id, value } if id == name => Some(value.as_str()),
+                FilterValue::Select { id, value } | FilterValue::Text { id, value }
+                    if id == name =>
+                {
+                    Some(value.as_str())
+                }
                 _ => None,
             })
             .unwrap_or("")
@@ -212,6 +220,38 @@ fn catalogue(
     let format = select("type").to_lowercase();
     let rating = select("rating").parse::<f64>().unwrap_or(0.0);
     let count = select("count").parse::<u64>().unwrap_or(0);
+    let maximum = select("max").parse::<u64>().unwrap_or(u64::MAX);
+    let similar = normalize(select("similar").trim());
+    let seed = if similar.is_empty() {
+        None
+    } else {
+        let series = array(&data["s"])?;
+        let find = |exact: bool| {
+            series.iter().find(|r| {
+                [1, 13].iter().any(|i| {
+                    r[*i].as_str().is_some_and(|s| {
+                        if exact {
+                            normalize(s) == similar
+                        } else {
+                            normalize(s).contains(&similar)
+                        }
+                    })
+                })
+            })
+        };
+        Some(
+            find(true)
+                .or_else(|| find(false))
+                .ok_or(error!("Titre de référence introuvable"))?,
+        )
+    };
+    let score = |r: &Value| {
+        seed.and_then(|refrow| refrow[6].as_array())
+            .map_or(0, |tags| {
+                r[6].as_array()
+                    .map_or(0, |ids| ids.iter().filter(|id| tags.contains(id)).count())
+            })
+    };
     // The catalogue is a positional array. Filter before sorting by update time.
     let mut rows: Vec<_> = array(&data["s"])?
         .iter()
@@ -220,6 +260,17 @@ fn catalogue(
                 .as_u64()
                 .and_then(|i| types.get(i as usize))
                 .and_then(Value::as_str);
+            if let Some(reference) = seed
+                && (reference[2] == r[2] || score(r) == 0)
+            {
+                return false;
+            }
+            if r[11].as_u64().unwrap_or_default() > maximum {
+                return false;
+            }
+            if select("sort") == "Séries terminées" && r[10] != 1 {
+                return false;
+            }
             if !matches!(kind, Some("manga" | "manhwa" | "manhua")) {
                 return false;
             }
@@ -266,6 +317,9 @@ fn catalogue(
         "A à Z" => rows.sort_by_cached_key(|r| normalize(r[1].as_str().unwrap_or(""))),
         _ => rows.sort_by_key(|r| Reverse(r[12].as_i64())),
     }
+    if seed.is_some() {
+        rows.sort_by_cached_key(|row| Reverse(score(row)));
+    }
     let start = ((page.max(1) - 1) as usize).saturating_mul(36);
     let entries = rows
         .iter()
@@ -276,7 +330,19 @@ fn catalogue(
             Some(Manga {
                 key: key.into(),
                 title: r[1].as_str()?.into(),
-                cover: image(&r[3], base),
+                cover: image(&r[3], base).or_else(|| image(&r[4], base)),
+                status: match r[10].as_i64() {
+                    Some(1) => MangaStatus::Completed,
+                    Some(0) => MangaStatus::Ongoing,
+                    _ => MangaStatus::Unknown,
+                },
+                tags: r[6].as_array().map(|ids| {
+                    ids.iter()
+                        .filter_map(|x| {
+                            Some(String::from(genres.get(x.as_u64()? as usize)?[0].as_str()?))
+                        })
+                        .collect()
+                }),
                 url: Some(format!("{SITE}/manga/{key}/")),
                 ..Default::default()
             })
@@ -301,21 +367,61 @@ impl ListingProvider for Kai {
 }
 impl Home for Kai {
     fn get_home(&self) -> Result<HomeLayout> {
-        // Share one catalogue response across all three shelves.
+        // Share one catalogue response across all shelves.
         let data = fetch("oeuvres", "https://mangaskai.com/catalogue")?;
         let mut components = Vec::new();
-        for name in [NEW, POP, BEST] {
+        for name in [NEW, POP, BEST, "Séries terminées"] {
             let listing = Some(Listing {
                 id: name.into(),
                 name: name.into(),
                 ..Default::default()
             });
-            let entries = catalogue(&data, None, 1, &[sort(name)])?
-                .entries
-                .into_iter()
-                .take(12)
-                .map(Into::into)
-                .collect();
+            let entries = catalogue(&data, None, 1, &[sort(name)])?.entries;
+            if name == NEW {
+                let all = array(&data["s"])?;
+                let pairs: Vec<_> = entries
+                    .iter()
+                    .take(12)
+                    .filter_map(|manga| {
+                        let r = all
+                            .iter()
+                            .find(|r| r[2].as_str() == Some(manga.key.as_str()))?;
+                        let c = &r[15];
+                        let slug = c[1].as_str()?;
+                        let title = c[0].as_str()?;
+                        let chapter = Chapter {
+                            key: slug.into(),
+                            url: Some(format!("{SITE}/manga/{}/{slug}/", manga.key)),
+                            title: Some(title.into()),
+                            chapter_number: title
+                                .split_whitespace()
+                                .last()?
+                                .replace(',', ".")
+                                .parse()
+                                .ok(),
+                            date_uploaded: c[2].as_i64(),
+                            ..Default::default()
+                        };
+                        Some(aidoku::MangaWithChapter {
+                            manga: manga.clone(),
+                            chapter,
+                        })
+                    })
+                    .collect();
+                if !pairs.is_empty() {
+                    components.push(HomeComponent {
+                        title: Some(name.into()),
+                        subtitle: None,
+                        value: HomeComponentValue::MangaChapterList {
+                            entries: pairs,
+                            listing,
+                            page_size: Some(3),
+                        },
+                    });
+                    continue;
+                }
+            }
+            let entries = entries.into_iter().take(12).map(Into::into).collect();
             let value = if name == POP {
                 HomeComponentValue::MangaList {
                     ranking: true,
@@ -355,6 +461,18 @@ impl DynamicFilters for Kai {
         }
         Ok(vec![
             select("sort", "Trier par", &[NEW, POP, BEST, "A à Z"]),
+            aidoku::TextFilter {
+                id: "similar".into(),
+                title: Some("Similaire à".into()),
+                placeholder: Some("Titre de référence".into()),
+                ..Default::default()
+            }
+            .into(),
+            select(
+                "max",
+                "Maximum de chapitres",
+                &["Sans limite", "10", "25", "50", "100", "150", "200"],
+            ),
             select("type", "Type", &["Tous", "Manga", "Manhwa", "Manhua"]),
             select("status", "Statut", &["Tous", "En cours", "Terminés"]),
             select(

@@ -24,7 +24,7 @@ fn fetch(url: &str) -> Result<Request> {
         .header("Accept-Language", "fr-FR"))
 }
 fn html(url: &str) -> Result<Document> {
-    Ok(fetch(url)?.html()?)
+    Ok(v3::read(|| fetch(url))?.get_html()?)
 }
 fn img(el: Element) -> Option<String> {
     el.attr("abs:data-src")
@@ -51,7 +51,14 @@ fn links(d: &Document, selector: &str) -> Result<Vec<Chapter>> {
                 .select_first(".chapter-number,[data-ch-num]")
                 .and_then(|e| e.text())
                 .or_else(|| a.text())?;
-            Some(chapter(a.attr("abs:href")?, title))
+            let mut c = chapter(a.attr("abs:href")?, title);
+            if KIND == "yureiscan" {
+                c.date_uploaded = a
+                    .select_first(".chapter-date")
+                    .and_then(|el| el.text())
+                    .and_then(|s| aidoku::imports::std::parse_date(s.trim(), "dd/MM/yyyy"));
+            }
+            Some(c)
         })
         .collect())
 }
@@ -79,12 +86,16 @@ fn kawaii_chapters(d: &Document, series: &str) -> Result<Vec<Chapter>> {
     };
     let mut previous = 0;
     while let Some(page) = next.filter(|p| *p > previous && *p <= 100) {
-        let request = Request::get(format!("{endpoint}?page={page}&ch=&order=desc"))?
-            .header("Referer", series)
-            .header("X-Requested-With", "fetch")
-            .header("Accept-Language", "fr-FR");
+        let request = || {
+            Ok(
+                Request::get(format!("{endpoint}?page={page}&ch=&order=desc"))?
+                    .header("Referer", series)
+                    .header("X-Requested-With", "fetch")
+                    .header("Accept-Language", "fr-FR"),
+            )
+        };
         let result = (|| -> Result<Document> {
-            let response = request.send()?;
+            let response = v3::read(request)?;
             if response.status_code() != 200 {
                 return Err(AidokuError::Message(format!(
                     "Mangakawaii — chapitres indisponibles (HTTP {})",
@@ -100,11 +111,7 @@ fn kawaii_chapters(d: &Document, series: &str) -> Result<Vec<Chapter>> {
             Err(e) => return Err(e),
         };
         let batch = links(&more, SELECTOR)?;
-        for entry in batch {
-            if !rows.iter().any(|r| r.key == entry.key) {
-                rows.push(entry);
-            }
-        }
+        rows.extend(batch);
         previous = page;
         next = next_page(&more);
     }
@@ -145,7 +152,7 @@ fn astral(query: &str, page: i32, filters: &[FilterValue]) -> Result<MangaPageRe
     if !query.is_empty() {
         url.push_str(&format!("&query={query}"))
     }
-    let data: Value = fetch(&url)?.json_owned()?;
+    let data: Value = v3::read(|| fetch(&url))?.get_json_owned()?;
     let entries = data["mangas"]
         .as_array()
         .ok_or_else(missing)?
@@ -174,10 +181,12 @@ fn astral(query: &str, page: i32, filters: &[FilterValue]) -> Result<MangaPageRe
 }
 fn anime_chapters(title: &str) -> Result<Vec<Chapter>> {
     let name = encode_uri_component(title.trim());
-    let data: Value = fetch(&format!(
-        "{SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre={name}"
-    ))?
-    .json_owned()?;
+    let data: Value = v3::read(|| {
+        fetch(&format!(
+            "{SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre={name}"
+        ))
+    })?
+    .get_json_owned()?;
     let mut rows: Vec<_> = data
         .as_object()
         .ok_or_else(missing)?
@@ -271,7 +280,9 @@ impl Source for Reader {
         if KIND == "mangakawaii" && q.is_empty() {
             url.push_str(&params(
                 &filters,
-                &["sort", "types[]", "status[]", "min_ch"],
+                &[
+                    "sort", "types[]", "status[]", "min_ch", "year", "author", "genres[]",
+                ],
             ));
             if !order.is_empty() {
                 url.push_str(if order == "name" {
@@ -359,6 +370,14 @@ impl Source for Reader {
     fn get_manga_update(&self, mut manga: Manga, details: bool, chapters: bool) -> Result<Manga> {
         let d = html(&manga.key)?;
         if details {
+            if let Some(cover) = d
+                .select_first("meta[property='og:image']")
+                .and_then(|e| e.attr("content"))
+                .filter(|s| s.starts_with("https://") && !s.contains("logo"))
+                && (manga.cover.is_none() || KIND == "mangakawaii")
+            {
+                manga.cover = Some(cover);
+            }
             if let Some(t) = d.select_first("h1").and_then(|e| e.text()) {
                 manga.title = t
             }
@@ -371,7 +390,7 @@ impl Source for Reader {
                 .map(|els| els.filter_map(|e| e.text()).collect());
         }
         if chapters {
-            let list = match KIND {
+            let mut list = match KIND {
                 "yureiscan" => links(&d, "a.chapter-card")?,
                 "crunchyscan" => links(&d, "a[data-chapter-slug]")?,
                 "animesama" => anime_chapters(
@@ -407,6 +426,7 @@ impl Source for Reader {
                 "mangakawaii" => kawaii_chapters(&d, &manga.key)?,
                 _ => return Err(missing()),
             };
+            v3::clean(&mut list);
             if list.is_empty() {
                 return Err(missing());
             }
@@ -433,10 +453,12 @@ impl Source for Reader {
 
             "animesama" => (1..={
                 let (name, id) = c.key.rsplit_once('/').ok_or_else(missing)?;
-                let data: Value = fetch(&format!(
-                    "{SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre={name}"
-                ))?
-                .json_owned()?;
+                let data: Value = v3::read(|| {
+                    fetch(&format!(
+                        "{SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre={name}"
+                    ))
+                })?
+                .get_json_owned()?;
                 data[id]
                     .as_u64()
                     .filter(|n| *n <= 2000)
@@ -445,7 +467,7 @@ impl Source for Reader {
                 .map(|i| format!("{SITE}/s2/scans/{}/{i}.jpg", c.key))
                 .collect(),
             "astralmanga" => {
-                let mut rows = arrays(&fetch(&c.key)?.string()?, "images")
+                let mut rows = arrays(&v3::read(|| fetch(&c.key))?.get_string()?, "images")
                     .into_iter()
                     .find(|a| {
                         a.first()
@@ -525,5 +547,8 @@ impl ImageRequestProvider for Reader {
         }
         Ok(Request::get(url)?.header("Referer", &format!("{SITE}/")))
     }
+}
+mod v3 {
+    include!("v3.rs");
 }
 include!("discovery.rs");

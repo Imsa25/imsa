@@ -35,7 +35,7 @@ fn fetch(path: &str) -> Result<Request> {
         .header("Accept-Language", "fr-FR"))
 }
 fn html(path: &str) -> Result<Document> {
-    Ok(fetch(path)?.html()?)
+    Ok(v3::read(|| fetch(path))?.get_html()?)
 }
 fn text(el: &Element, sel: &str) -> Option<String> {
     el.select_first(sel)?.text().filter(|x| !x.is_empty())
@@ -56,6 +56,7 @@ fn chapter(key: String, label: String) -> Chapter {
     }
 }
 fn finish(mut m: Manga, mut rows: Vec<Chapter>) -> Result<Manga> {
+    v3::clean(&mut rows);
     if rows.is_empty() {
         return Err(missing());
     }
@@ -86,5 +87,8 @@ impl ImageRequestProvider for Reader {
     fn get_image_request(&self, url: String, _: Option<PageContext>) -> Result<Request> {
         Ok(Request::get(url)?.header("Referer", &format!("{SITE}/")))
     }
+}
+mod v3 {
+    include!("v3.rs");
 }
 include!("discovery.rs");

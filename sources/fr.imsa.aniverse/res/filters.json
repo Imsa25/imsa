@@ -74,11 +74,10 @@
     ]
   },
   {
-    "type": "select",
+    "type": "multi-select",
     "id": "genres",
-    "title": "Genre",
+    "title": "Genres",
     "options": [
-      "Tous",
       "Action",
       "Aventure",
       "Comédie",
@@ -99,7 +98,6 @@
       "Thriller"
     ],
     "ids": [
-      "",
       "Action",
       "Adventure",
       "Comedy",
@@ -118,6 +116,8 @@
       "Sports",
       "Supernatural",
       "Thriller"
-    ]
+    ],
+    "isGenre": true,
+    "canExclude": false
   }
 ]

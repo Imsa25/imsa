@@ -4,6 +4,7 @@ fn madara_home(source: &impl Impl, params: &Params) -> aidoku::Result<aidoku::Ho
     for (id, name) in [
         ("latest", "Dernières sorties"),
         ("views", "Les plus lus"),
+        ("new-manga", "Nouvelles séries"),
         ("rating", "Meilleures notes"),
     ] {
         let listing = Listing {
@@ -19,9 +20,18 @@ fn madara_home(source: &impl Impl, params: &Params) -> aidoku::Result<aidoku::Ho
         components.push(HomeComponent {
             title: Some(name.into()),
             subtitle: None,
-            value: HomeComponentValue::Scroller {
-                entries,
-                listing: Some(listing),
+            value: if matches!(id, "views" | "rating") {
+                HomeComponentValue::MangaList {
+                    entries,
+                    listing: Some(listing),
+                    ranking: true,
+                    page_size: Some(3),
+                }
+            } else {
+                HomeComponentValue::Scroller {
+                    entries,
+                    listing: Some(listing),
+                }
             },
         });
     }

@@ -1,10 +1,9 @@
 [
   {
-    "type": "select",
+    "type": "multi-select",
     "id": "genre[]",
-    "title": "Genre",
+    "title": "Genres",
     "options": [
-      "Tous",
       "Action",
       "Adolescence",
       "Aliens / Extra-terrestres",
@@ -116,7 +115,6 @@
       "Yuri"
     ],
     "ids": [
-      "",
       "Action",
       "Adolescence",
       "Aliens / Extra-terrestres",
@@ -226,6 +224,8 @@
       "Yaoi",
       "Yokai",
       "Yuri"
-    ]
+    ],
+    "isGenre": true,
+    "canExclude": true
   }
 ]

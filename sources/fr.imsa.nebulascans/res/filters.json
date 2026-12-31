@@ -1,5 +1,99 @@
 [
-  {"type":"select","id":"sort","title":"Trier par","options":["Mis à jour","Meilleures notes","A à Z","Z à A"],"ids":["recent","rating","az","za"]},
-  {"type":"select","id":"type","title":"Type","options":["Tous","Manga","Manhwa","Manhua","Webtoon"],"ids":["","manga","manhwa","manhua","webtoon"]},
-  {"type":"select","id":"count","title":"Minimum de chapitres","options":["Aucun","10","25","50","100","200"],"ids":["0","10","25","50","100","200"]}
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Mis à jour",
+      "Meilleures notes",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "recent",
+      "rating",
+      "az",
+      "za"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "type",
+    "title": "Type",
+    "options": [
+      "Tous",
+      "Manga",
+      "Manhwa",
+      "Manhua",
+      "Webtoon"
+    ],
+    "ids": [
+      "",
+      "manga",
+      "manhwa",
+      "manhua",
+      "webtoon"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "count",
+    "title": "Minimum de chapitres",
+    "options": [
+      "Aucun",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200"
+    ],
+    "ids": [
+      "0",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200"
+    ]
+  },
+  {
+    "id": "max",
+    "type": "select",
+    "title": "Maximum de chapitres",
+    "options": [
+      "Sans limite",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200"
+    ],
+    "ids": [
+      "",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200"
+    ]
+  },
+  {
+    "id": "rating",
+    "type": "select",
+    "title": "Note minimale sur 5",
+    "options": [
+      "Toutes",
+      "3",
+      "3,5",
+      "4",
+      "4,5"
+    ],
+    "ids": [
+      "",
+      "3",
+      "3.5",
+      "4",
+      "4.5"
+    ]
+  }
 ]

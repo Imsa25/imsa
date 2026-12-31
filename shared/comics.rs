@@ -191,10 +191,16 @@ fn chapters(d: &Document) -> Result<Vec<Chapter>> {
         _ => return Err(missing()),
     };
     Ok(d.select(sel).ok_or_else(missing)?.filter_map(|a|{
+ if a.has_class("is-locked") || a.has_class("locked") || a.attr("aria-disabled").as_deref()==Some("true") || a.select_first(".chapter-vip-badge,.fa-lock,.is-locked").is_some(){return None}
  let key=a.attr("abs:href")?;
  if !key.starts_with(SITE)||key.contains("/inscription/"){return None}
  let label=text(&a,".sl-card__number,.chapter-card-title,.sw-chapter__number,#item-title,.chapter-title").or_else(||if KIND=="lelscanvf"{text(&a,"span")}else{None}).or_else(||a.attr("title")).or_else(||a.text())?;
- Some(chapter(key,label))
+ let mut c=chapter(key,label);
+ if KIND=="dassouscan" {
+  c.date_uploaded=a.parent().and_then(|p|p.select_first("time[datetime]").or_else(||p.parent()?.select_first("time[datetime]")))
+    .and_then(|t|t.attr("datetime")).and_then(|s|aidoku::imports::std::parse_date(s,"yyyy-MM-dd'T'HH:mm:ssXXX"));
+ }
+ Some(c)
  }).collect())
 }
 impl Source for Reader {
@@ -212,6 +218,13 @@ impl Source for Reader {
     fn get_manga_update(&self, mut m: Manga, details: bool, load: bool) -> Result<Manga> {
         let d = html(&m.key)?;
         if details {
+            if let Some(cover) = d
+                .select_first("meta[property='og:image']")
+                .and_then(|e| e.attr("content"))
+                .filter(|s| s.starts_with("https://") && !s.contains("logo"))
+            {
+                m.cover = Some(cover);
+            }
             m.description=d.select_first(".sl-hero__desc,.dsc-mf__synopsis-text,#synopsis-content,.fs-comic-description,.sw-about__description,.well p,meta[property='og:description']").and_then(|a|a.attr("content").or_else(||a.text())).or(m.description);
         }
         if !load {
@@ -257,7 +270,12 @@ impl Source for Reader {
                 let Some(url) = next.and_then(|a| a.attr("abs:href")) else {
                     break;
                 };
-                let more = html(&url)?;
+                let Ok(more) = html(&url) else {
+                    if rows.is_empty() {
+                        return Err(missing());
+                    }
+                    break;
+                };
                 let len = rows.len();
                 for c in chapters(&more)? {
                     if !rows.iter().any(|x| x.key == c.key) {

@@ -1,7 +1,7 @@
 include!("common.rs");
 use aidoku::alloc::string::ToString;
 fn json(path: &str) -> Result<Value> {
-    fetch(path)?.json_owned()
+    v3::read(|| fetch(path))?.get_json_owned()
 }
 fn scalar(v: &Value) -> Option<String> {
     match v {
@@ -43,6 +43,7 @@ fn embedded(raw: &str, field: &str, required: &str) -> Result<Vec<Value>> {
 fn listing(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> {
     let enc = encode_uri_component(q);
     let order = selected(filters, "sort");
+    let home = selected(filters, "home") == "1";
     let options = if KIND == "aniverse" {
         params(filters, &["sort", "kind", "status", "genres", "type"])
     } else {
@@ -59,6 +60,7 @@ fn listing(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> 
                 let slug = row["slug"].as_str()?;
                 let key = format!("{SITE}/serie/{slug}");
                 Some(Manga {
+                    chapters: latest(row, &key, home),
                     url: Some(key.clone()),
                     key,
                     title: row["title"].as_str()?.into(),
@@ -222,6 +224,21 @@ fn listing(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> 
             } else {
                 Some(key.clone())
             },
+            chapters: latest(item, &key, home),
+            authors: item["author"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .map(|s| vec![s.into()]),
+            tags: item["genres"].as_array().map(|a| {
+                a.iter()
+                    .filter_map(|g| g["name"].as_str().or_else(|| g.as_str()).map(String::from))
+                    .collect()
+            }),
+            status: match item["status"].as_str() {
+                Some("completed" | "Finished") => aidoku::MangaStatus::Completed,
+                Some("ongoing" | "Ongoing") => aidoku::MangaStatus::Ongoing,
+                _ => aidoku::MangaStatus::Unknown,
+            },
             key,
             title: title.into(),
             cover,
@@ -253,8 +270,58 @@ fn listing(q: &str, p: i32, filters: &[FilterValue]) -> Result<MangaPageResult> 
 fn blossom(slug: &str) -> Result<Value> {
     json(&format!("/api/series/{slug}"))
 }
+fn published(x: &Value) -> Option<i64> {
+    ["publishedAt", "published_at", "createdAt", "updatedAt"]
+        .iter()
+        .find_map(|k| {
+            let s = x[*k].as_str()?;
+            if !s.ends_with('Z') {
+                return None;
+            }
+            aidoku::imports::std::parse_date(
+                s,
+                if s.contains('.') {
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSX"
+                } else {
+                    "yyyy-MM-dd'T'HH:mm:ssX"
+                },
+            )
+        })
+}
+fn latest(item: &Value, base: &str, home: bool) -> Option<Vec<Chapter>> {
+    if !home {
+        return None;
+    }
+    let field = if KIND == "aniverse" {
+        "latestChapters"
+    } else {
+        "chapters"
+    };
+    let x = item[field]
+        .as_array()?
+        .iter()
+        .find(|c| free(c) && (c["number"].is_number() || c["number"].is_string()))?;
+    let number = scalar(&x["number"])?;
+    let n = number.strip_suffix(".0").unwrap_or(&number);
+    let key = match KIND {
+        "aniverse" => format!(
+            "{SITE}/read/{}/{}",
+            item["slug"].as_str()?,
+            x["id"].as_str()?
+        ),
+        "blossomscans" => format!("{base}/chapitre/{n}"),
+        "poseidonscans" => format!("{base}/chapter/{n}"),
+        _ => return None,
+    };
+    let mut c = chapter(key, format!("Chapitre {n}"));
+    c.date_uploaded = published(x);
+    Some(vec![c])
+}
 fn free(x: &Value) -> bool {
-    x["isPremium"] != true
+    x["isLocked"] != true
+        && x["locked"] != true
+        && x["isPaid"] != true
+        && x["isPremium"] != true
         && x["premiumUntil"].is_null()
         && x["officialLockedAt"].is_null()
         && x["visible"] != false
@@ -279,6 +346,9 @@ impl Source for Reader {
             .next()
             .ok_or_else(missing)?;
         let mut rows = Vec::new();
+        if !load && matches!(KIND, "banchanscan" | "manganova") {
+            return Ok(m);
+        }
         if KIND == "manganova" {
             let d = html(&m.key)?;
             if !load {
@@ -312,7 +382,7 @@ impl Source for Reader {
  j["chapters"].as_array_mut().map(core::mem::take).ok_or_else(missing)?
  },
  _=>{
- let raw=fetch(&m.key)?.string()?;
+ let raw=v3::read(||fetch(&m.key))?.get_string()?;
  if details&&let Ok(d)=aidoku::imports::html::Html::parse(&raw){
  m.description=d.select_first("meta[name=description]").and_then(|a|a.attr("content")).or(m.description);
  }
@@ -347,6 +417,10 @@ impl Source for Reader {
                 _ => format!("{}/chapter/{num}", m.key),
             };
             let mut c = chapter(key, format!("Chapitre {num}"));
+            c.date_uploaded = published(x);
+            if let Some(title) = x["title"].as_str().filter(|s| !s.trim().is_empty()) {
+                c.title = Some(title.into());
+            }
             if KIND == "banchanscan" {
                 c.url = None
             }
@@ -389,7 +463,7 @@ impl Source for Reader {
                     .collect()
             }
             _ => {
-                let raw = fetch(&c.key)?.string()?;
+                let raw = v3::read(|| fetch(&c.key))?.get_string()?;
                 let (field, key) = match KIND {
                     "toonaki" => ("pages", "imageUrl"),
                     "aniverse" => ("pages", "src"),

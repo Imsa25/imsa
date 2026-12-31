@@ -1,4 +1,6 @@
 #![no_std]
+#[path = "../../../shared/v3.rs"]
+mod v3;
 use aidoku::{Source, prelude::*};
 use mangathemesia::{Impl, MangaThemesia, Params};
 
@@ -17,6 +19,20 @@ impl Impl for Original {
 }
 
 impl Impl for Lelmanga {
+    fn get_manga_update(
+        &self,
+        params: &Params,
+        manga: aidoku::Manga,
+        details: bool,
+        load: bool,
+    ) -> aidoku::Result<aidoku::Manga> {
+        let mut m = Original.get_manga_update(params, manga, details, load)?;
+        if load && let Some(chapters) = &mut m.chapters {
+            v3::clean(chapters);
+        }
+        Ok(m)
+    }
+
     fn get_home(&self, params: &Params) -> aidoku::Result<aidoku::HomeLayout> {
         use aidoku::{
             FilterValue, HomeComponent, HomeComponentValue, HomeLayout,
@@ -30,9 +46,18 @@ impl Impl for Lelmanga {
                 section.title = Some("Populaires aujourd’hui".into());
             }
         }
-        for (order, title) in [("popular", "Les plus lus"), ("latest", "Nouvelles séries")] {
+        for (order, title) in [
+            ("popular", "Les plus lus"),
+            ("latest", "Nouvelles séries"),
+            ("completed", "Séries terminées"),
+        ] {
             let filters = vec![FilterValue::Select {
-                id: "order".into(),
+                id: if order == "completed" {
+                    "status"
+                } else {
+                    "order"
+                }
+                .into(),
                 value: order.into(),
             }];
             let Ok(page) = self.get_search_manga_list(params, None, 1, filters) else {

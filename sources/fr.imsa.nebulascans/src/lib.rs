@@ -1,4 +1,6 @@
 #![no_std]
+#[path = "../../../shared/v3.rs"]
+mod v3;
 use aidoku::{
     Chapter, FilterValue, Home, HomeComponent, HomeComponentValue, HomeLayout,
     ImageRequestProvider, Listing, ListingProvider, Manga, MangaPageResult, Page, PageContent,
@@ -53,12 +55,22 @@ fn catalogue() -> Result<Vec<Value>> {
     });
     Ok(rows)
 }
-fn results(rows: &[Value], query: &str, order: &str, kind: &str, count: u64) -> Vec<Manga> {
+fn results(
+    rows: &[Value],
+    query: &str,
+    order: &str,
+    kind: &str,
+    count: u64,
+    max: u64,
+    rating: f64,
+) -> Vec<Manga> {
     let mut filtered: Vec<_> = rows
         .iter()
         .filter(|r| {
             (kind.is_empty() || r[3] == kind)
                 && r[5].as_u64().unwrap_or_default() >= count
+                && r[5].as_u64().unwrap_or_default() <= max
+                && r[4].as_f64().unwrap_or_default() >= rating
                 && r[1]
                     .as_str()
                     .is_some_and(|s| s.to_lowercase().contains(query))
@@ -109,6 +121,8 @@ impl Source for Nebula {
             option(&filters, "sort"),
             option(&filters, "type"),
             option(&filters, "count").parse().unwrap_or(0),
+            option(&filters, "max").parse().unwrap_or(u64::MAX),
+            option(&filters, "rating").parse().unwrap_or_default(),
         );
         Ok(MangaPageResult {
             entries,
@@ -122,7 +136,7 @@ impl Source for Nebula {
         {
             bail!("Série invalide")
         }
-        let body = Request::get(&manga.key)?.string()?;
+        let body = v3::read(|| Ok(Request::get(&manga.key)?))?.get_string()?;
         let section = body
             .split_once("<noscript>")
             .and_then(|(_, s)| s.split_once("</noscript>"))
@@ -153,7 +167,7 @@ impl Source for Nebula {
                 .and_then(|a| a.attr("href"))
                 .ok_or(error!("Aucun chapitre disponible"))?;
             let rows = rendered(&format!("{SITE}{first}"), include_str!("chapters.js"))?;
-            let chapters: Vec<_> = rows
+            let mut chapters: Vec<_> = rows
                 .into_iter()
                 .filter_map(|row| {
                     let key = String::from(
@@ -176,6 +190,7 @@ impl Source for Nebula {
                     })
                 })
                 .collect();
+            v3::clean(&mut chapters);
             if chapters.is_empty() {
                 bail!("Liste des chapitres indisponible")
             }
@@ -223,7 +238,7 @@ impl Home for Nebula {
             ("rating", "Meilleures notes"),
             ("az", "A à Z"),
         ] {
-            let entries = results(&rows, "", id, "", 0)
+            let entries = results(&rows, "", id, "", 0, u64::MAX, 0.0)
                 .into_iter()
                 .take(12)
                 .map(Into::into)

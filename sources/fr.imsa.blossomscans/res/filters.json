@@ -36,11 +36,10 @@
     ]
   },
   {
-    "type": "select",
+    "type": "multi-select",
     "id": "genres",
-    "title": "Genre",
+    "title": "Genres",
     "options": [
-      "Tous",
       "Académie",
       "Action",
       "Amitié",
@@ -140,7 +139,6 @@
       "Yaoi"
     ],
     "ids": [
-      "",
       "Académie",
       "Action",
       "Amitié",
@@ -238,6 +236,8 @@
       "Webtoon",
       "Yandere",
       "Yaoi"
-    ]
+    ],
+    "isGenre": true,
+    "canExclude": false
   }
 ]

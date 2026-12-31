@@ -36,11 +36,10 @@
     ]
   },
   {
-    "type": "select",
+    "type": "multi-select",
     "id": "genre[]",
-    "title": "Genre",
+    "title": "Genres",
     "options": [
-      "Tous",
       "Académie",
       "Action",
       "Adolescence",
@@ -190,7 +189,6 @@
       "Zombies"
     ],
     "ids": [
-      "",
       "academie",
       "action",
       "adolescence",
@@ -338,6 +336,8 @@
       "yokai",
       "yue-wen-manhua",
       "zombies"
-    ]
+    ],
+    "isGenre": true,
+    "canExclude": false
   }
 ]

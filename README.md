@@ -2,6 +2,8 @@
 
 Liste personnelle de sources pour [Aidoku](https://github.com/Aidoku/Aidoku).
 
+[Nouveautés V3](CHANGELOG.md) · [État des 19 catalogues](ETAT.md) · [Historique des contrôles](https://github.com/Imsa25/imsa/commits/main/ETAT.md)
+
 ## Un seul lien pour IMSA
 
 Si IMSA figure déjà dans les listes de sources, garde une seule entrée IMSA et retire les entrées IMSA Tests. Pour les mises à jour, tire vers le bas dans **Parcourir**.
@@ -55,6 +57,10 @@ python3 package.py yureiscan
 ```
 
 Les extensions utilisent les [modules partagés](shared/) ou les bibliothèques MangaThemesia et Madara. Les adaptations Rust et les icônes se fondent sur [Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/1dea1ccd57d97af9ff37b1ab66b62ad1d599df87/src/fr) ([Apache 2.0](LICENSE-APACHE)). Les intégrations de bibliothèques adaptent les exemples [Aidoku Community](https://github.com/Aidoku-Community/sources/tree/702aa4dd032e2a4a5b61a6c4b0f79afc98b19090/sources) sous [licence MIT](LICENSE-MIT).
+
+## Suivi des catalogues
+
+Le script `python3 monitor.py` vérifie la première page de chaque catalogue et met à jour `ETAT.md`. Une restriction depuis le serveur de suivi ne prouve pas une panne sur iPhone.
 
 ## Maintenir la liste
 
