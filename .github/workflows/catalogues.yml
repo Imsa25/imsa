@@ -1,0 +1,30 @@
+name: Vérification des catalogues IMSA
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/catalogues.yml", "monitor.py", "index.min.json"]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: imsa-catalogues
+jobs:
+  catalogues:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 verify.py
+      - run: python3 -B test_monitor.py
+      - run: python3 monitor.py
+      - name: Actualiser le tableau
+        run: |
+          cat ETAT.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ETAT.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Actualise l’état des catalogues IMSA"
+          git push origin HEAD:main
