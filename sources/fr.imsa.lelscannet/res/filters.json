@@ -1,0 +1,17 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Dernières sorties",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "recent",
+      "az",
+      "za"
+    ]
+  }
+]

@@ -65,7 +65,7 @@ fn shelves() -> &'static [(&'static str, &'static str)] {
             ("updated", "Mis à jour"),
             ("views", "Les plus lus aujourd’hui"),
         ],
-        "chaostrad" => &[("recent", NEW), ("az", "A à Z")],
+        "lelscannet" | "scanr" | "chaostrad" => &[("recent", NEW), ("az", "A à Z")],
         "animesama" | "lelscanvf" | "poseidonscans" | "scanvf" | "yureiscan" => {
             &[("latest", NEW), ("", CAT)]
         }
@@ -112,7 +112,11 @@ impl Home for Reader {
                 continue;
             }
             by_title(&mut rows, order);
-            if matches!(KIND, "chaostrad" | "manganova" | "furyosquad") && components.is_empty() {
+            if matches!(
+                KIND,
+                "lelscannet" | "scanr" | "chaostrad" | "manganova" | "furyosquad"
+            ) && components.is_empty()
+            {
                 local = Some(rows.clone());
             }
             let entries = rows.into_iter().take(12).map(Into::into).collect();

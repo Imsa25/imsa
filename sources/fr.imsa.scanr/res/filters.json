@@ -1,0 +1,34 @@
+[
+  {
+    "type": "select",
+    "id": "sort",
+    "title": "Trier par",
+    "options": [
+      "Dernières sorties",
+      "A à Z",
+      "Z à A"
+    ],
+    "ids": [
+      "recent",
+      "az",
+      "za"
+    ]
+  },
+  {
+    "type": "select",
+    "id": "count",
+    "title": "Minimum de chapitres disponibles",
+    "options": [
+      "Tous",
+      "5",
+      "10",
+      "20"
+    ],
+    "ids": [
+      "0",
+      "5",
+      "10",
+      "20"
+    ]
+  }
+]

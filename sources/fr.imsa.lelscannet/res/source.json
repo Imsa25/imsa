@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.lelscannet",
+    "name": "Lelscan.net",
+    "version": 1,
+    "url": "https://lelscan.net",
+    "contentRating": 0,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}

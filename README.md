@@ -14,9 +14,9 @@ https://raw.githubusercontent.com/Imsa25/imsa/main/index.min.json
 
 ## Sources disponibles
 
-La liste regroupe 19 sources. Les nouvelles rubriques restent à confirmer sur iPhone.
+La liste regroupe 21 sources. Les nouvelles rubriques restent à confirmer sur iPhone.
 
-AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Nebula Scans, Pantheon Scan, Poseidon Scans, Scan VF, Yurei Scan.
+AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou Scan, FuryoSquad, Lelmanga, Lelscan-VF, Lelscan.net, Manga-Scantrad, Mangakawaii, MangaNova, Mangas Kaï, Nebula Scans, Pantheon Scan, Poseidon Scans, Scan VF, ScanR, Yurei Scan.
 
 MangaNova affiche les chapitres liés depuis la fiche publique. AnimeSama peut omettre des éditions alternatives. AstralManga nécessite les cookies du site pour charger les images.
 
@@ -38,6 +38,8 @@ Dans **Parcourir**, actualise la liste et installe les mises à jour des sources
 | AnimeSama, Lelscan-VF, Scan VF | Sorties et catalogue par genre |
 | Yurei Scan | Sorties, statut et ordre alphabétique |
 | Nebula Scans | Mises à jour, notes, ordre alphabétique, type et minimum de chapitres. Le lecteur utilise la vue web intégrée d’Aidoku 0.8.4 ou plus récent. |
+| Lelscan.net | Dernières sorties, recherche par titre et ordre alphabétique. Cette source est indépendante de Lelscan-VF. |
+| ScanR | Dernières sorties, ordre alphabétique et minimum de chapitres. Seuls les chapitres publics hébergés directement par la team sont proposés. Les séries peuvent donc être incomplètes et certaines couvertures externes indisponibles. |
 | Poseidon Scans | Catalogue et dernières sorties |
 | ChaosTrad | Date de sortie et ordre alphabétique |
 | FuryoSquad, MangaNova | A à Z et Z à A |

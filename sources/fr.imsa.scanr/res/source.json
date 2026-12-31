@@ -1,0 +1,13 @@
+{
+  "info": {
+    "id": "fr.imsa.scanr",
+    "name": "ScanR",
+    "version": 1,
+    "url": "https://teamscanr.fr",
+    "contentRating": 1,
+    "languages": [
+      "fr"
+    ],
+    "minAppVersion": "0.8.3"
+  }
+}
