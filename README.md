@@ -2,7 +2,9 @@
 
 Liste personnelle de sources pour [Aidoku](https://github.com/Aidoku/Aidoku).
 
-## Ajouter la liste
+## Un seul lien pour IMSA
+
+Si IMSA figure déjà dans les listes de sources, garde une seule entrée IMSA et retire les entrées IMSA Tests. Pour les mises à jour, tire vers le bas dans **Parcourir**.
 
 Dans les réglages d’Aidoku, ouvrir les listes de sources, toucher **+** et coller cette adresse.
 
@@ -19,14 +21,6 @@ AnimeSama, Aniverse, AstralManga, Banchan Scan, Blossom Scans, ChaosTrad, Dassou
 MangaNova affiche les chapitres liés depuis la fiche publique. AnimeSama peut omettre des éditions alternatives. AstralManga nécessite les cookies du site pour charger les images.
 
 Mangakawaii v2 conserve les chapitres déjà chargés si la page suivante est inaccessible. La liste peut alors être incomplète.
-
-## Liste de test facultative
-
-La liste de test est actuellement vide.
-
-```text
-https://raw.githubusercontent.com/Imsa25/imsa/main/tests.min.json
-```
 
 BigSolo, Blue Solo, FMTeam et Sushi-Scan sont déjà disponibles dans [Aidoku Community](https://github.com/Aidoku-Community/sources).
 
