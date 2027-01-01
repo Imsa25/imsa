@@ -1,6 +1,6 @@
 # IMSA · État des catalogues
 
-**14 sur 19 accessibles** · 2026-12-31 10:52 UTC
+**14 sur 19 accessibles** · 2027-01-01 07:27 UTC
 
 Ce contrôle vérifie la première page du catalogue depuis le serveur de suivi. Un accès limité peut fonctionner sur iPhone. Les images et les chapitres ne sont pas testés ici.
 
